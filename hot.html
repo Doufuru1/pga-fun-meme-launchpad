@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>热门代币 - PGA.FUN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff5722;
+            --primary-light: #ff8a65;
+            --bg-dark: #0a0a0a;
+            --bg-card: #111111;
+            --bg-hover: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #999999;
+            --border: rgba(255, 87, 34, 0.2);
+            --gradient-1: linear-gradient(135deg, #ff5722, #ff8a65);
+            --success: #22c55e;
+        }
+
+        [data-theme="light"] {
+            --bg-dark: #f5f5f5;
+            --bg-card: #ffffff;
+            --bg-hover: #f0f0f0;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border: rgba(255, 87, 34, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { transition: background 0.3s, color 0.3s; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-dark); color: var(--text-primary); min-height: 100vh; }
+
+        .bg-grid {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(circle at 1px 1px, rgba(255, 87, 34, 0.08) 1px, transparent 0);
+            background-size: 40px 40px; pointer-events: none; z-index: 0;
+        }
+        [data-theme="light"] .bg-grid {
+            background-image: radial-gradient(circle at 1px 1px, rgba(255, 87, 34, 0.1) 1px, transparent 0);
+        }
+
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            padding: 0 32px; background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        [data-theme="light"] nav { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+
+        .nav-container {
+            max-width: 1400px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center; height: 64px;
+        }
+
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .logo-icon {
+            width: 36px; height: 36px; border-radius: 8px; overflow: hidden;
+        }
+        .logo-icon img { width: 100%; height: 100%; object-fit: cover; }
+        
+        /* Dark mode - gold logo background */
+        html:not([data-theme="light"]) .logo-icon,
+        html:not([data-theme="light"]) .logo-icon img {
+            background: linear-gradient(135deg, #FFD700, #FFA500) !important;
+        }
+        .logo-text { font-size: 20px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px; }
+
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a {
+            color: var(--text-secondary); text-decoration: none; font-size: 14px;
+            font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--text-primary); background: rgba(255, 87, 34, 0.1); }
+
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+
+        .theme-toggle {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--bg-hover); border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary); font-size: 18px;
+            cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center;
+        }
+        .theme-toggle:hover { border-color: var(--primary); }
+        [data-theme="light"] .theme-toggle { border-color: rgba(0, 0, 0, 0.1); }
+
+        .wallet-btn {
+            padding: 10px 24px; background: var(--gradient-1); border: none;
+            border-radius: 24px; color: white; font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .wallet-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255, 87, 34, 0.4); }
+
+        main { position: relative; z-index: 1; padding-top: 64px; }
+
+        .page-header { padding: 40px 32px; background: linear-gradient(180deg, rgba(255, 87, 34, 0.1), transparent); }
+        .page-title { max-width: 1200px; margin: 0 auto; font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+        .page-subtitle { max-width: 1200px; margin: 0 auto; color: var(--text-secondary); font-size: 14px; }
+
+        .time-filter-section { padding: 24px 32px; }
+        .time-filter { max-width: 1200px; margin: 0 auto; display: flex; gap: 8px; }
+        .filter-btn {
+            padding: 8px 16px; background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 100px;
+            color: var(--text-secondary); font-size: 13px; cursor: pointer;
+            transition: all 0.3s;
+        }
+        [data-theme="light"] .filter-btn { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .filter-btn:hover, .filter-btn.active { background: var(--gradient-1); border-color: var(--primary); color: white; }
+
+        /* Top 3 Cards */
+        .top-section { padding: 0 32px 40px; }
+        .top-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .top-card {
+            background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px; padding: 32px 24px; text-align: center;
+            transition: all 0.3s; cursor: pointer; text-decoration: none; color: inherit;
+            position: relative; overflow: hidden;
+        }
+        [data-theme="light"] .top-card { border: 1px solid rgba(0, 0, 0, 0.08); }
+        .top-card:hover { border-color: var(--border); transform: translateY(-4px); }
+        .top-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        }
+        .top-card.rank-1::before { background: linear-gradient(90deg, #FFD700, #FFA500); }
+        .top-card.rank-2::before { background: linear-gradient(90deg, #C0C0C0, #A0A0A0); }
+        .top-card.rank-3::before { background: linear-gradient(90deg, #CD7F32, #B87333); }
+
+        .top-rank {
+            position: absolute; top: 16px; left: 16px;
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 800;
+        }
+        .top-card.rank-1 .top-rank { background: linear-gradient(135deg, #FFD700, #FFA500); color: #000; }
+        .top-card.rank-2 .top-rank { background: linear-gradient(135deg, #C0C0C0, #A0A0A0); color: #000; }
+        .top-card.rank-3 .top-rank { background: linear-gradient(135deg, #CD7F32, #B87333); color: #fff; }
+
+        .top-icon {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: var(--gradient-1); margin: 16px auto 20px;
+            display: flex; align-items: center; justify-content: center; font-size: 40px;
+        }
+        .top-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+        .top-symbol { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; }
+        .top-price { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+        .top-change { font-size: 16px; color: var(--success); font-weight: 600; }
+
+        /* Ranking Table */
+        .ranking-section { padding: 0 32px 40px; }
+        .ranking-container { max-width: 1200px; margin: 0 auto; }
+        .ranking-table { width: 100%; border-collapse: collapse; }
+        .ranking-table th {
+            text-align: left; padding: 16px; font-size: 13px;
+            color: var(--text-secondary); font-weight: 500;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        [data-theme="light"] .ranking-table th { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+        .ranking-table td { padding: 20px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.03); }
+        [data-theme="light"] .ranking-table td { border-bottom: 1px solid rgba(0, 0, 0, 0.05); }
+        .ranking-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+        .rank-cell { font-size: 18px; font-weight: 700; width: 50px; }
+        .token-cell { display: flex; align-items: center; gap: 12px; }
+        .token-icon-small {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--gradient-1);
+            display: flex; align-items: center; justify-content: center; font-size: 18px;
+        }
+        .token-name-cell { font-weight: 600; }
+        .token-symbol-cell { font-size: 12px; color: var(--text-secondary); }
+        .price-cell { font-weight: 600; }
+        .change-positive { color: var(--success); }
+        .volume-cell, .cap-cell { color: var(--text-secondary); }
+        .action-btn {
+            padding: 8px 16px; background: var(--gradient-1); border: none;
+            border-radius: 8px; color: white; font-size: 13px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s; text-decoration: none; display: inline-block;
+        }
+        .action-btn:hover { box-shadow: 0 4px 16px rgba(255, 87, 34, 0.4); }
+
+        footer { padding: 40px 32px; border-top: 1px solid rgba(255, 255, 255, 0.05); text-align: center; color: var(--text-secondary); font-size: 13px; }
+        [data-theme="light"] footer { border-top: 1px solid rgba(0, 0, 0, 0.1); }
+
+        /* Token Tags */
+        .token-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
+        .token-tag { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        .token-tag.type { background: rgba(255, 87, 34, 0.15); color: var(--primary); border: 1px solid rgba(255, 87, 34, 0.3); }
+        .token-tag.pool { background: rgba(255, 193, 7, 0.15); color: #FFC107; border: 1px solid rgba(255, 193, 7, 0.3); }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            width: 40px;
+            height: 40px;
+            background: var(--bg-hover);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            align-items: center;
+            justify-content: center;
+        }
+        .mobile-menu-btn:hover { border-color: var(--primary); }
+        [data-theme="light"] .mobile-menu-btn { border-color: rgba(0, 0, 0, 0.1); }
+
+        .mobile-menu {
+            display: none;
+            position: absolute;
+            top: 64px;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 999;
+            animation: slideDown 0.3s ease;
+        }
+        [data-theme="light"] .mobile-menu { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+        .mobile-menu.show { display: flex; }
+        .mobile-menu a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            padding: 12px 16px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        .mobile-menu a:hover, .mobile-menu a.active {
+            color: var(--text-primary);
+            background: rgba(255, 87, 34, 0.1);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 1024px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: flex; }
+            .top-container { grid-template-columns: 1fr; }
+            .ranking-table { font-size: 13px; }
+            .ranking-table th, .ranking-table td { padding: 12px 8px; }
+        }
+        @media (max-width: 640px) {
+            .ranking-table th:nth-child(4), .ranking-table td:nth-child(4),
+            .ranking-table th:nth-child(5), .ranking-table td:nth-child(5) { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <img src="logo.jpg" alt="PGA.FUN">
+                </div>
+                <span class="logo-text">PGA.FUN</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="index.html">首页</a>
+                <a href="hot.html" class="active">热门代币</a>
+                <a href="create.html">创建代币</a>
+            </div>
+
+            <div class="nav-right">
+                <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">
+                    <span id="themeIcon">🌙</span>
+                </button>
+                <button class="wallet-btn">连接钱包</button>
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()" title="菜单">☰</button>
+            </div>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="index.html">首页</a>
+            <a href="hot.html" class="active">热门代币</a>
+            <a href="create.html">创建代币</a>
+            <a href="profile.html">个人中心</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="page-header">
+            <h1 class="page-title">🔥 热门代币排行</h1>
+            <p class="page-subtitle">发现最受欢迎的 MEME 代币</p>
+        </section>
+
+        <section class="time-filter-section">
+            <div class="time-filter">
+                <button class="filter-btn">1H</button>
+                <button class="filter-btn active">24H</button>
+                <button class="filter-btn">7D</button>
+                <button class="filter-btn">30D</button>
+            </div>
+        </section>
+
+        <section class="top-section">
+            <div class="top-container">
+                <a href="detail.html?id=1" class="top-card rank-1">
+                    <div class="top-rank">1</div>
+                    <div class="top-icon">🦎</div>
+                    <div class="top-name">Lizard Tom</div>
+                    <div class="top-symbol">$TOM</div>
+                    <div class="token-tags">
+                        <span class="token-tag type">MEME</span>
+                        <span class="token-tag pool">PGA</span>
+                    </div>
+                    <div class="top-price">$0.00042</div>
+                    <div class="top-change">+420.69% 📈</div>
+                </a>
+
+                <a href="detail.html?id=6" class="top-card rank-2">
+                    <div class="top-rank">2</div>
+                    <div class="top-icon" style="background: linear-gradient(135deg, #8b5cf6, #6366f1)">👑</div>
+                    <div class="top-name">King Coin</div>
+                    <div class="top-symbol">$KING</div>
+                    <div class="token-tags">
+                        <span class="token-tag type">AI</span>
+                        <span class="token-tag pool">FIST</span>
+                    </div>
+                    <div class="top-price">$0.00089</div>
+                    <div class="top-change">+567.23% 📈</div>
+                </a>
+
+                <a href="detail.html?id=2" class="top-card rank-3">
+                    <div class="top-rank">3</div>
+                    <div class="top-icon" style="background: linear-gradient(135deg, #6366f1, #8b5cf6)">🚀</div>
+                    <div class="top-name">Moon Rocket</div>
+                    <div class="top-symbol">$MOON</div>
+                    <div class="token-tags">
+                        <span class="token-tag type">DEFI</span>
+                        <span class="token-tag pool">BTCD</span>
+                    </div>
+                    <div class="top-price">$0.00023</div>
+                    <div class="top-change">+169.45% 📈</div>
+                </a>
+            </div>
+        </section>
+
+        <section class="ranking-section">
+            <div class="ranking-container">
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>排名</th>
+                            <th>代币</th>
+                            <th>价格</th>
+                            <th>24h 涨幅</th>
+                            <th>24h 交易量</th>
+                            <th>市值</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr onclick="location.href='detail.html?id=3'" style="cursor: pointer;">
+                            <td class="rank-cell">4</td>
+                            <td>
+                                <div class="token-cell">
+                                    <div class="token-icon-small" style="background: linear-gradient(135deg, #22d3ee, #06b6d4)">💎</div>
+                                    <div>
+                                        <div class="token-name-cell">Diamond Hands</div>
+                                        <div class="token-symbol-cell">$DIAMOND</div>
+                                        <div class="token-tags" style="justify-content: flex-start; margin-top: 4px;">
+                                            <span class="token-tag type">CLAW</span>
+                                            <span class="token-tag pool">PGA</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="price-cell">$0.00123</td>
+                            <td class="change-positive">+89.12%</td>
+                            <td class="volume-cell">$245.8K</td>
+                            <td class="cap-cell">$2.1M</td>
+                            <td><a href="detail.html?id=3" class="action-btn">交易</a></td>
+                        </tr>
+
+                        <tr onclick="location.href='detail.html?id=4'" style="cursor: pointer;">
+                            <td class="rank-cell">5</td>
+                            <td>
+                                <div class="token-cell">
+                                    <div class="token-icon-small" style="background: linear-gradient(135deg, #f59e0b, #ef4444)">🔥</div>
+                                    <div>
+                                        <div class="token-name-cell">Fire Token</div>
+                                        <div class="token-symbol-cell">$FIRE</div>
+                                        <div class="token-tags" style="justify-content: flex-start; margin-top: 4px;">
+                                            <span class="token-tag type">RWA</span>
+                                            <span class="token-tag pool">FIST</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="price-cell">$0.00018</td>
+                            <td class="change-positive">+234.56%</td>
+                            <td class="volume-cell">$198.3K</td>
+                            <td class="cap-cell">$645K</td>
+                            <td><a href="detail.html?id=4" class="action-btn">交易</a></td>
+                        </tr>
+
+                        <tr onclick="location.href='detail.html?id=5'" style="cursor: pointer;">
+                            <td class="rank-cell">6</td>
+                            <td>
+                                <div class="token-cell">
+                                    <div class="token-icon-small" style="background: linear-gradient(135deg, #10b981, #059669)">🌿</div>
+                                    <div>
+                                        <div class="token-name-cell">Green Earth</div>
+                                        <div class="token-symbol-cell">$GREEN</div>
+                                        <div class="token-tags" style="justify-content: flex-start; margin-top: 4px;">
+                                            <span class="token-tag type">GEMFI</span>
+                                            <span class="token-tag pool">BTCD</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="price-cell">$0.00015</td>
+                            <td class="change-positive">+156.78%</td>
+                            <td class="volume-cell">$145.2K</td>
+                            <td class="cap-cell">$423K</td>
+                            <td><a href="detail.html?id=5" class="action-btn">交易</a></td>
+                        </tr>
+
+                        <tr onclick="location.href='detail.html?id=7'" style="cursor: pointer;">
+                            <td class="rank-cell">7</td>
+                            <td>
+                                <div class="token-cell">
+                                    <div class="token-icon-small" style="background: linear-gradient(135deg, #ec4899, #f43f5e)">❤️</div>
+                                    <div>
+                                        <div class="token-name-cell">Love Coin</div>
+                                        <div class="token-symbol-cell">$LOVE</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="price-cell">$0.00012</td>
+                            <td class="change-positive">+98.45%</td>
+                            <td class="volume-cell">$89.6K</td>
+                            <td class="cap-cell">$312K</td>
+                            <td><a href="detail.html?id=7" class="action-btn">交易</a></td>
+                        </tr>
+
+                        <tr onclick="location.href='detail.html?id=8'" style="cursor: pointer;">
+                            <td class="rank-cell">8</td>
+                            <td>
+                                <div class="token-cell">
+                                    <div class="token-icon-small" style="background: linear-gradient(135deg, #06b6d4, #3b82f6)">🌊</div>
+                                    <div>
+                                        <div class="token-name-cell">Ocean Token</div>
+                                        <div class="token-symbol-cell">$OCEAN</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="price-cell">$0.00009</td>
+                            <td class="change-positive">+76.34%</td>
+                            <td class="volume-cell">$67.4K</td>
+                            <td class="cap-cell">$234K</td>
+                            <td><a href="detail.html?id=8" class="action-btn">交易</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        © 2025 PGA.FUN. Built on PGP Chain.
+    </footer>
+
+    <script>
+        // Theme toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            const currentTheme = html.getAttribute('data-theme');
+            
+            if (currentTheme === 'light') {
+                html.removeAttribute('data-theme');
+                icon.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                html.setAttribute('data-theme', 'light');
+                icon.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.textContent = '☀️';
+        }
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('show');
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            if (mobileMenu.classList.contains('show') && 
+                !mobileMenu.contains(event.target) && 
+                !mobileMenuBtn.contains(event.target)) {
+                mobileMenu.classList.remove('show');
+            }
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobileMenu').classList.remove('show');
+            });
+        });
+    </script>
+</body>
+</html>

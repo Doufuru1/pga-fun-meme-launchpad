@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - PGA.FUN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff5722;
+            --primary-light: #ff8a65;
+            --bg-dark: #0a0a0a;
+            --bg-card: #111111;
+            --bg-hover: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #999999;
+            --border: rgba(255, 87, 34, 0.2);
+            --gradient-1: linear-gradient(135deg, #ff5722, #ff8a65);
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        [data-theme="light"] {
+            --bg-dark: #f5f5f5;
+            --bg-card: #ffffff;
+            --bg-hover: #f0f0f0;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border: rgba(255, 87, 34, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { transition: background 0.3s, color 0.3s; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-dark); color: var(--text-primary); min-height: 100vh; }
+
+        .bg-grid {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(circle at 1px 1px, rgba(255, 87, 34, 0.08) 1px, transparent 0);
+            background-size: 40px 40px; pointer-events: none; z-index: 0;
+        }
+        [data-theme="light"] .bg-grid {
+            background-image: radial-gradient(circle at 1px 1px, rgba(255, 87, 34, 0.1) 1px, transparent 0);
+        }
+
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            padding: 0 32px; background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        [data-theme="light"] nav { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+
+        .nav-container {
+            max-width: 1400px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center; height: 64px;
+        }
+
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .logo-icon {
+            width: 36px; height: 36px; border-radius: 8px; overflow: hidden;
+        }
+        .logo-icon img { width: 100%; height: 100%; object-fit: cover; }
+        
+        /* Dark mode - gold logo background */
+        html:not([data-theme="light"]) .logo-icon,
+        html:not([data-theme="light"]) .logo-icon img {
+            background: linear-gradient(135deg, #FFD700, #FFA500) !important;
+        }
+        .logo-text { font-size: 20px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px; }
+
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a {
+            color: var(--text-secondary); text-decoration: none; font-size: 14px;
+            font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--text-primary); background: rgba(255, 87, 34, 0.1); }
+
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+
+        .theme-toggle {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--bg-hover); border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary); font-size: 18px;
+            cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center;
+        }
+        .theme-toggle:hover { border-color: var(--primary); }
+        [data-theme="light"] .theme-toggle { border-color: rgba(0, 0, 0, 0.1); }
+
+        .wallet-btn {
+            padding: 10px 24px; background: var(--gradient-1); border: none;
+            border-radius: 24px; color: white; font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .wallet-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255, 87, 34, 0.4); }
+
+        main { position: relative; z-index: 1; padding-top: 64px; }
+
+        /* Profile Header */
+        .profile-header {
+            padding: 40px 32px;
+            background: linear-gradient(180deg, rgba(255, 87, 34, 0.1), transparent);
+        }
+
+        .profile-container { max-width: 1200px; margin: 0 auto; }
+
+        .profile-card {
+            background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px; padding: 32px;
+            display: flex; align-items: center; gap: 24px;
+        }
+        [data-theme="light"] .profile-card { border: 1px solid rgba(0, 0, 0, 0.08); }
+
+        .profile-avatar {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: var(--gradient-1); display: flex; align-items: center; justify-content: center;
+            font-size: 32px;
+        }
+
+        .profile-info { flex: 1; }
+        .profile-name { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+        .profile-address {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 12px; background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px; font-size: 14px; color: var(--text-secondary);
+            font-family: monospace;
+        }
+        .copy-btn {
+            background: none; border: none; color: var(--text-secondary);
+            cursor: pointer; padding: 2px;
+        }
+        .copy-btn:hover { color: var(--primary); }
+
+        .profile-stats {
+            display: flex; gap: 32px;
+        }
+        .profile-stat { text-align: center; }
+        .profile-stat-value { font-size: 24px; font-weight: 700; color: var(--primary); }
+        .profile-stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+        /* Tabs */
+        .tabs-section { padding: 0 32px; }
+        .tabs-container { max-width: 1200px; margin: 0 auto; }
+        .tabs {
+            display: flex; gap: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        [data-theme="light"] .tabs { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+        .tab {
+            padding: 16px 24px; background: var(--bg-card); border: none;
+            color: var(--text-secondary); font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: all 0.3s; position: relative;
+        }
+        .tab:hover, .tab.active { color: var(--text-primary); }
+        .tab.active::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+            height: 2px; background: var(--gradient-1);
+        }
+
+        /* Content */
+        .content-section { padding: 32px; }
+        .content-container { max-width: 1200px; margin: 0 auto; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Token List */
+        .token-list { display: flex; flex-direction: column; gap: 12px; }
+        .token-item {
+            background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px; padding: 20px 24px;
+            display: flex; align-items: center; gap: 20px;
+            transition: all 0.3s; cursor: pointer; text-decoration: none; color: inherit;
+        }
+        [data-theme="light"] .token-item { border: 1px solid rgba(0, 0, 0, 0.08); }
+        .token-item:hover { border-color: var(--border); transform: translateX(4px); }
+
+        .token-icon {
+            width: 48px; height: 48px; border-radius: 50%;
+            background: var(--gradient-1); display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+        }
+
+        .token-info { flex: 1; min-width: 0; }
+        .token-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+        .token-meta { font-size: 12px; color: var(--text-secondary); }
+
+        .token-stats { display: flex; gap: 24px; }
+        .token-stat { text-align: right; }
+        .token-stat-value { font-size: 14px; font-weight: 600; }
+        .token-stat-value.positive { color: var(--success); }
+        .token-stat-value.negative { color: var(--danger); }
+        .token-stat-label { font-size: 11px; color: var(--text-secondary); }
+
+        .token-actions { display: flex; gap: 8px; }
+        .action-btn {
+            padding: 8px 16px; background: var(--gradient-1); border: none;
+            border-radius: 8px; color: white; font-size: 13px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s; text-decoration: none;
+        }
+        .action-btn:hover { box-shadow: 0 4px 16px rgba(255, 87, 34, 0.4); }
+        .action-btn-secondary {
+            padding: 8px 16px; background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px; color: var(--text-secondary); font-size: 13px;
+            cursor: pointer; transition: all 0.3s;
+        }
+        [data-theme="light"] .action-btn-secondary { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .action-btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* Transaction List */
+        .transaction-list { display: flex; flex-direction: column; gap: 12px; }
+        .transaction-item {
+            background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px; padding: 20px 24px;
+            display: flex; align-items: center; gap: 20px;
+        }
+        [data-theme="light"] .transaction-item { border: 1px solid rgba(0, 0, 0, 0.08); }
+
+        .tx-icon {
+            width: 48px; height: 48px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
+        }
+        .tx-icon.buy { background: rgba(34, 197, 94, 0.1); color: var(--success); }
+        .tx-icon.sell { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+
+        .tx-info { flex: 1; }
+        .tx-type { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+        .tx-type.buy { color: var(--success); }
+        .tx-type.sell { color: var(--danger); }
+        .tx-token { font-size: 12px; color: var(--text-secondary); }
+
+        .tx-amount { text-align: right; }
+        .tx-value { font-size: 14px; font-weight: 600; }
+        .tx-time { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+        .tx-status {
+            padding: 6px 12px; border-radius: 100px; font-size: 12px; font-weight: 500;
+        }
+        .tx-status.success { background: rgba(34, 197, 94, 0.1); color: var(--success); }
+        .tx-status.pending { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center; padding: 60px 20px;
+        }
+        .empty-icon { font-size: 48px; margin-bottom: 16px; }
+        .empty-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+        .empty-desc { font-size: 14px; color: var(--text-secondary); }
+
+        footer { padding: 40px 32px; border-top: 1px solid rgba(255, 255, 255, 0.05); text-align: center; color: var(--text-secondary); font-size: 13px; }
+        [data-theme="light"] footer { border-top: 1px solid rgba(0, 0, 0, 0.1); }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            width: 40px;
+            height: 40px;
+            background: var(--bg-hover);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            align-items: center;
+            justify-content: center;
+        }
+        .mobile-menu-btn:hover { border-color: var(--primary); }
+        [data-theme="light"] .mobile-menu-btn { border-color: rgba(0, 0, 0, 0.1); }
+
+        .mobile-menu {
+            display: none;
+            position: absolute;
+            top: 64px;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 999;
+            animation: slideDown 0.3s ease;
+        }
+        [data-theme="light"] .mobile-menu { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+        .mobile-menu.show { display: flex; }
+        .mobile-menu a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            padding: 12px 16px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        .mobile-menu a:hover, .mobile-menu a.active {
+            color: var(--text-primary);
+            background: rgba(255, 87, 34, 0.1);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 1024px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: flex; }
+            .profile-card { flex-direction: column; text-align: center; }
+            .profile-stats { width: 100%; justify-content: center; }
+            .token-item { flex-wrap: wrap; }
+            .token-stats { width: 100%; justify-content: space-between; }
+            .transaction-item { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <img src="logo.jpg" alt="PGA.FUN">
+                </div>
+                <span class="logo-text">PGA.FUN</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="index.html">首页</a>
+                <a href="hot.html">热门代币</a>
+                <a href="create.html">创建代币</a>
+                <a href="profile.html" class="active">个人中心</a>
+            </div>
+
+            <div class="nav-right">
+                <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">
+                    <span id="themeIcon">🌙</span>
+                </button>
+                <button class="wallet-btn">0x7a8b...3c4d</button>
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()" title="菜单">☰</button>
+            </div>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="index.html">首页</a>
+            <a href="hot.html">热门代币</a>
+            <a href="create.html">创建代币</a>
+            <a href="profile.html" class="active">个人中心</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="profile-header">
+            <div class="profile-container">
+                <div class="profile-card">
+                    <div class="profile-avatar">👤</div>
+                    <div class="profile-info">
+                        <div class="profile-name">我的钱包</div>
+                        <div class="profile-address">
+                            0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6
+                            <button class="copy-btn" onclick="copyAddress()">📋</button>
+                        </div>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <div class="profile-stat-value">3</div>
+                            <div class="profile-stat-label">创建代币</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-value">12</div>
+                            <div class="profile-stat-label">持有代币</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-value">156</div>
+                            <div class="profile-stat-label">交易记录</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-value">$12.5K</div>
+                            <div class="profile-stat-label">总资产</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tabs-section">
+            <div class="tabs-container">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('created')">我创建的</button>
+                    <button class="tab" onclick="switchTab('holding')">我持有的</button>
+                    <button class="tab" onclick="switchTab('transactions')">交易记录</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <div class="content-container">
+                <!-- 我创建的代币 -->
+                <div id="created" class="tab-content active">
+                    <div class="token-list">
+                        <a href="detail.html?id=1" class="token-item">
+                            <div class="token-icon">🦎</div>
+                            <div class="token-info">
+                                <div class="token-name">Lizard Tom</div>
+                                <div class="token-meta">创建于 2025-03-15 · 78% 进度</div>
+                            </div>
+                            <div class="token-stats">
+                                <div class="token-stat">
+                                    <div class="token-stat-value">$125.4K</div>
+                                    <div class="token-stat-label">市值</div>
+                                </div>
+                                <div class="token-stat">
+                                    <div class="token-stat-value">3.4K</div>
+                                    <div class="token-stat-label">持有者</div>
+                                </div>
+                            </div>
+                            <div class="token-actions">
+                                <span class="action-btn">管理</span>
+                            </div>
+                        </a>
+
+                        <a href="detail.html?id=7" class="token-item">
+                            <div class="token-icon" style="background: linear-gradient(135deg, #ec4899, #f43f5e)">❤️</div>
+                            <div class="token-info">
+                                <div class="token-name">Love Coin</div>
+                                <div class="token-meta">创建于 2025-03-14 · 已发射</div>
+                            </div>
+                            <div class="token-stats">
+                                <div class="token-stat">
+                                    <div class="token-stat-value">$312K</div>
+                                    <div class="token-stat-label">市值</div>
+                                </div>
+                                <div class="token-stat">
+                                    <div class="token-stat-value">2.1K</div>
+                                    <div class="token-stat-label">持有者</div>
+                                </div>
+                            </div>
+                            <div class="token-actions">
+                                <span class="action-btn">管理</span>
+                            </div>
+                        </a>
+
+                        <a href="detail.html?id=8" class="token-item">
+                            <div class="token-icon" style="background: linear-gradient(135deg, #06b6d4, #3b82f6)">🌊</div>
+                            <div class="token-info">
+                                <div class="token-name">Ocean Token</div>
+                                <div class="token-meta">创建于 2025-03-13 · 45% 进度</div>
+                            </div>
+                            <div class="token-stats">
+                                <div class="token-stat">
+                                    <div class="token-stat-value">$67.8K</div>
+                                    <div class="token-stat-label">市值</div>
+                                </div>
+                                <div class="token-stat">
+                                    <div class="token-stat-value">890</div>
+                                    <div class="token-stat-label">持有者</div>
+                                </div>
+                            </div>
+                            <div class="token-actions">
+                                <span class="action-btn">管理</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 我持有的代币 -->
+                <div id="holding" class="tab-content">
+                    <div class="token-list">
+                        <a href="detail.html?id=1" class="token-item">
+                            <div class="token-icon">🦎</div>
+                            <div class="token-info">
+                                <div class="token-name">Lizard Tom</div>
+                                <div class="token-meta">持有 2,500,000 TOM · 价值 $1,050</div>
+                            </div>
+                            <div class="token-stats">
+                                <div class="token-stat">
+                                    <div class="token-stat-value">$1,050</div>
+                                    <div class="token-stat-label">当前价值</div>
+                                </div>
+                                <div class="token-stat">
+                                    <div class="token-stat-value positive">+420%</div>
+                                    <div class="token-stat-label">收益率</div>
+                                </div>
+                            </div>
+                            <div class="token-actions">
+                                <span class="action-btn">卖出</span>
+                            </div>
+                        </a>
+
+                        <a href="detail.html?id=6" class="token-item">
+                            <div class="token-icon" style="background: linear-gradient(135deg, #8b5cf6, #6366f1)">👑</div>
+                            <div class="token-info">
+                                <div class="token-name">King Coin</div>
+                                <div class="token-meta">持有 850,000 KING · 价值 $756.50</div>
+                            </div>
+                            <div class="token-stats">
+                                <div class="token-stat">
+                                    <div class="token-stat-value">$756.50</div>
+                                    <div class="token-stat-label">当前价值</div>
+                                </div>
+                                <div class="token-stat">
+                                    <div class="token-stat-value positive">+567%</div>
+                                    <div class="token-stat-label">收益率</div>
+                                </div>
+                            </div>
+                            <div class="token-actions">
+                                <span class="action-btn">卖出</span>
+                            </div>
+                        </a>
+
+                        <a href="detail.html?id=3" class="token-item">
+                            <div class="token-icon" style="background: linear-gradient(135deg, #22d3ee, #06b6d4)">💎</div>
+                            <div class="token-info">
+                                <div class="token-name">Diamond Hands</div>
+                                <div class="token-meta">持有 150,000 DIAMOND · 价值 $184.50</div>
+                            </div>
+                            <div class="token-stats">
+                                <div class="token-stat">
+                                    <div class="token-stat-value">$184.50</div>
+                                    <div class="token-stat-label">当前价值</div>
+                                </div>
+                                <div class="token-stat">
+                                    <div class="token-stat-value positive">+89%</div>
+                                    <div class="token-stat-label">收益率</div>
+                                </div>
+                            </div>
+                            <div class="token-actions">
+                                <span class="action-btn">卖出</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 交易记录 -->
+                <div id="transactions" class="tab-content">
+                    <div class="transaction-list">
+                        <div class="transaction-item">
+                            <div class="tx-icon buy">📥</div>
+                            <div class="tx-info">
+                                <div class="tx-type buy">买入</div>
+                                <div class="tx-token">Lizard Tom (TOM)</div>
+                            </div>
+                            <div class="tx-amount">
+                                <div class="tx-value">+500,000 TOM</div>
+                                <div class="tx-time">2025-03-15 14:32</div>
+                            </div>
+                            <span class="tx-status success">成功</span>
+                        </div>
+
+                        <div class="transaction-item">
+                            <div class="tx-icon sell">📤</div>
+                            <div class="tx-info">
+                                <div class="tx-type sell">卖出</div>
+                                <div class="tx-token">Moon Rocket (MOON)</div>
+                            </div>
+                            <div class="tx-amount">
+                                <div class="tx-value">-200,000 MOON</div>
+                                <div class="tx-time">2025-03-15 12:15</div>
+                            </div>
+                            <span class="tx-status success">成功</span>
+                        </div>
+
+                        <div class="transaction-item">
+                            <div class="tx-icon buy">📥</div>
+                            <div class="tx-info">
+                                <div class="tx-type buy">买入</div>
+                                <div class="tx-token">King Coin (KING)</div>
+                            </div>
+                            <div class="tx-amount">
+                                <div class="tx-value">+850,000 KING</div>
+                                <div class="tx-time">2025-03-14 09:45</div>
+                            </div>
+                            <span class="tx-status success">成功</span>
+                        </div>
+
+                        <div class="transaction-item">
+                            <div class="tx-icon buy">📥</div>
+                            <div class="tx-info">
+                                <div class="tx-type buy">买入</div>
+                                <div class="tx-token">Diamond Hands (DIAMOND)</div>
+                            </div>
+                            <div class="tx-amount">
+                                <div class="tx-value">+150,000 DIAMOND</div>
+                                <div class="tx-time">2025-03-13 16:20</div>
+                            </div>
+                            <span class="tx-status success">成功</span>
+                        </div>
+
+                        <div class="transaction-item">
+                            <div class="tx-icon sell">📤</div>
+                            <div class="tx-info">
+                                <div class="tx-type sell">卖出</div>
+                                <div class="tx-token">Fire Token (FIRE)</div>
+                            </div>
+                            <div class="tx-amount">
+                                <div class="tx-value">-1,000,000 FIRE</div>
+                                <div class="tx-time">2025-03-12 11:08</div>
+                            </div>
+                            <span class="tx-status success">成功</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        © 2025 PGA.FUN. Built on PGP Chain.
+    </footer>
+
+    <script>
+        // Theme toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            const currentTheme = html.getAttribute('data-theme');
+            
+            if (currentTheme === 'light') {
+                html.removeAttribute('data-theme');
+                icon.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                html.setAttribute('data-theme', 'light');
+                icon.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.textContent = '☀️';
+        }
+
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Show/hide content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function copyAddress() {
+            const address = '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6';
+            navigator.clipboard.writeText(address).then(() => {
+                alert('地址已复制!');
+            });
+        }
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('show');
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            if (mobileMenu.classList.contains('show') && 
+                !mobileMenu.contains(event.target) && 
+                !mobileMenuBtn.contains(event.target)) {
+                mobileMenu.classList.remove('show');
+            }
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobileMenu').classList.remove('show');
+            });
+        });
+    </script>
+</body>
+</html>

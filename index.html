@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PGA.FUN — 基于 PGP Chain 的 MEME 启动平台</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff5722;
+            --primary-light: #ff8a65;
+            --primary-dark: #d84315;
+            --bg-dark: #000000;
+            --bg-card: #0a0a0a;
+            --bg-hover: #141414;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --border: rgba(255, 87, 34, 0.2);
+            --gradient-1: linear-gradient(135deg, #ff5722, #ff8a65);
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        [data-theme="light"] {
+            --bg-dark: #f5f5f5;
+            --bg-card: #ffffff;
+            --bg-hover: #f0f0f0;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border: rgba(255, 87, 34, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-dark); color: var(--text-primary); min-height: 100vh; transition: background 0.3s, color 0.3s; }
+
+        .bg-grid {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(circle at 1px 1px, rgba(255, 87, 34, 0.06) 1px, transparent 0);
+            background-size: 40px 40px; pointer-events: none; z-index: 0;
+        }
+        [data-theme="light"] .bg-grid {
+            background-image: radial-gradient(circle at 1px 1px, rgba(255, 87, 34, 0.1) 1px, transparent 0);
+        }
+
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            padding: 0 32px; background: var(--bg-card);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        [data-theme="light"] nav { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+
+        .nav-container {
+            max-width: 1400px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center; height: 64px;
+        }
+
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .logo-icon {
+            width: 36px; height: 36px; border-radius: 8px; overflow: hidden;
+            background: var(--bg-card);
+        }
+        .logo-icon img { 
+            width: 100%; height: 100%; object-fit: cover; 
+            background: var(--bg-card);
+        }
+        
+        /* Dark mode - gold logo background */
+        html:not([data-theme="light"]) .logo-icon,
+        html:not([data-theme="light"]) .logo-icon img {
+            background: linear-gradient(135deg, #FFD700, #FFA500) !important;
+        }
+        .logo-text { font-size: 20px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px; }
+
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a {
+            color: var(--text-secondary); text-decoration: none; font-size: 14px;
+            font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.3s;
+            position: relative;
+        }
+        .nav-links a:hover, .nav-links a.active { 
+            color: var(--text-primary); 
+            background: rgba(255, 87, 34, 0.15);
+        }
+        
+        /* Dark mode navigation enhancement - brighter and more noticeable */
+        html:not([data-theme="light"]) .nav-links a {
+            color: #aaaaaa;
+            font-weight: 600;
+            text-shadow: 0 0 0 transparent;
+            transition: all 0.3s ease;
+        }
+        html:not([data-theme="light"]) .nav-links a:hover {
+            color: #ffffff;
+            background: rgba(255, 87, 34, 0.25);
+            text-shadow: 0 0 10px rgba(255, 87, 34, 0.5);
+            box-shadow: 0 0 15px rgba(255, 87, 34, 0.3);
+            transform: translateY(-1px);
+        }
+        html:not([data-theme="light"]) .nav-links a.active {
+            color: #ffffff;
+            background: rgba(255, 87, 34, 0.35);
+            text-shadow: 0 0 15px rgba(255, 87, 34, 0.6);
+            box-shadow: 0 0 20px rgba(255, 87, 34, 0.4), inset 0 0 10px rgba(255, 87, 34, 0.1);
+            animation: navPulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes navPulse {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(255, 87, 34, 0.4), inset 0 0 10px rgba(255, 87, 34, 0.1);
+                text-shadow: 0 0 15px rgba(255, 87, 34, 0.6);
+            }
+            50% { 
+                box-shadow: 0 0 30px rgba(255, 87, 34, 0.6), inset 0 0 15px rgba(255, 87, 34, 0.2);
+                text-shadow: 0 0 25px rgba(255, 87, 34, 0.8);
+            }
+        }
+
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+
+        .theme-toggle {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--bg-hover); border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary); font-size: 18px;
+            cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center;
+        }
+        .theme-toggle:hover { border-color: var(--primary); }
+        [data-theme="light"] .theme-toggle { border-color: rgba(0, 0, 0, 0.1); }
+
+        .wallet-btn {
+            padding: 10px 24px; background: var(--gradient-1); border: none;
+            border-radius: 24px; color: white; font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .wallet-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255, 87, 34, 0.4); }
+
+        main { position: relative; z-index: 1; padding-top: 64px; }
+
+        /* Hero */
+        .hero {
+            padding: 60px 32px 40px;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(255, 87, 34, 0.15), transparent);
+        }
+
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 16px; background: rgba(255, 87, 34, 0.1);
+            border: 1px solid var(--border); border-radius: 100px;
+            font-size: 13px; color: var(--primary-light); margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 800; line-height: 1.2;
+            margin-bottom: 16px; letter-spacing: -1px;
+        }
+
+        .hero h1 span {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-desc {
+            font-size: 16px; color: var(--text-secondary);
+            max-width: 500px; margin: 0 auto 32px; line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex; justify-content: center; gap: 16px; margin-bottom: 48px;
+        }
+
+        .btn {
+            padding: 14px 32px; font-size: 15px; font-weight: 600;
+            border: none; border-radius: 24px; cursor: pointer;
+            transition: all 0.3s; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--gradient-1); color: white;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(255, 87, 34, 0.4); }
+
+        .btn-secondary {
+            background: var(--bg-card); color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        [data-theme="light"] .btn-secondary { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .btn-secondary:hover { background: var(--bg-hover); }
+
+        /* Stats */
+        .stats-section { padding: 32px; }
+        .stats-container {
+            max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+        }
+        .stat-card {
+            background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px; padding: 24px; text-align: center;
+        }
+        [data-theme="light"] .stat-card { border: 1px solid rgba(0, 0, 0, 0.08); }
+        .stat-value {
+            font-size: 32px; font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+        .stat-label { font-size: 13px; color: var(--text-secondary); }
+
+        /* Live Data */
+        .live-section { padding: 32px; }
+        .live-header {
+            max-width: 1200px; margin: 0 auto 24px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 16px;
+        }
+        .live-title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .live-indicator {
+            width: 8px; height: 8px; background: var(--success);
+            border-radius: 50%; animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        /* Tab Filters */
+        .tab-filters {
+            display: flex; gap: 8px; background: var(--bg-card);
+            padding: 4px; border-radius: 100px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        [data-theme="light"] .tab-filters { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .tab-btn {
+            padding: 10px 20px; background: transparent; border: none;
+            border-radius: 100px; color: var(--text-secondary); font-size: 14px;
+            cursor: pointer; transition: all 0.3s; font-weight: 500;
+        }
+        .tab-btn:hover, .tab-btn.active {
+            background: var(--gradient-1); color: white;
+        }
+
+        .search-box {
+            max-width: 300px; width: 100%; position: relative;
+        }
+        .search-input {
+            width: 100%; padding: 10px 16px 10px 40px;
+            background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 100px; color: var(--text-primary); font-size: 14px; outline: none;
+        }
+        [data-theme="light"] .search-input { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .search-input:focus { border-color: var(--border); }
+        .search-icon {
+            position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        /* Token List */
+        .tokens-list { max-width: 1200px; margin: 0 auto; }
+        .token-item {
+            background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px; padding: 20px 24px;
+            display: flex; align-items: center; gap: 24px;
+            margin-bottom: 12px; transition: all 0.3s; cursor: pointer; text-decoration: none; color: inherit;
+        }
+        [data-theme="light"] .token-item { border: 1px solid rgba(0, 0, 0, 0.08); }
+        .token-item:hover {
+            border-color: var(--border); transform: translateX(4px);
+        }
+
+        .token-rank {
+            width: 32px; height: 32px; background: rgba(255, 87, 34, 0.1);
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 700; color: var(--primary-light);
+        }
+
+        .token-icon {
+            width: 48px; height: 48px; border-radius: 50%;
+            background: var(--gradient-1); display: flex; align-items: center; justify-content: center;
+            font-size: 24px; flex-shrink: 0;
+        }
+
+        .token-info { flex: 1; min-width: 0; }
+        .token-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+        .token-meta { font-size: 12px; color: var(--text-secondary); }
+
+        .token-progress { width: 120px; }
+        .progress-text { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+        .progress-bar {
+            height: 6px; background: rgba(128, 128, 128, 0.15);
+            border-radius: 100px; overflow: hidden;
+        }
+        .progress-fill { height: 100%; background: var(--gradient-1); border-radius: 100px; }
+        .progress-fill.graduated { background: var(--success); }
+
+        .token-stats { display: flex; gap: 32px; }
+        .token-stat { text-align: right; }
+        .token-stat-value { font-size: 14px; font-weight: 600; }
+        .token-stat-label { font-size: 11px; color: var(--text-secondary); }
+
+        .token-status {
+            padding: 6px 12px; border-radius: 100px; font-size: 12px; font-weight: 500;
+        }
+        .token-status.progress { background: rgba(255, 87, 34, 0.1); color: var(--primary-light); }
+        .token-status.graduated { background: rgba(34, 197, 94, 0.1); color: var(--success); }
+        .token-status.almost { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+
+        /* Features */
+        .features-section { padding: 60px 32px; }
+        .features-grid {
+            max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+        }
+        .feature-card {
+            background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px; padding: 24px; text-align: center;
+        }
+        [data-theme="light"] .feature-card { border: 1px solid rgba(0, 0, 0, 0.08); }
+        .feature-icon {
+            width: 48px; height: 48px; margin: 0 auto 16px;
+            background: linear-gradient(135deg, rgba(255, 87, 34, 0.2), rgba(255, 87, 34, 0.05));
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+        }
+        .feature-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+        .feature-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+        footer { padding: 40px 32px; border-top: 1px solid rgba(255, 255, 255, 0.05); text-align: center; color: var(--text-secondary); font-size: 13px; }
+        [data-theme="light"] footer { border-top: 1px solid rgba(0, 0, 0, 0.1); }
+
+        /* Token Tags */
+        .token-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+        .token-tag { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        .token-tag.type { background: rgba(255, 87, 34, 0.15); color: var(--primary); border: 1px solid rgba(255, 87, 34, 0.3); }
+        .token-tag.pool { background: rgba(255, 193, 7, 0.15); color: #FFC107; border: 1px solid rgba(255, 193, 7, 0.3); }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            width: 40px;
+            height: 40px;
+            background: var(--bg-hover);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            align-items: center;
+            justify-content: center;
+        }
+        .mobile-menu-btn:hover { border-color: var(--primary); }
+        [data-theme="light"] .mobile-menu-btn { border-color: rgba(0, 0, 0, 0.1); }
+
+        .mobile-menu {
+            display: none;
+            position: absolute;
+            top: 64px;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 999;
+            animation: slideDown 0.3s ease;
+        }
+        [data-theme="light"] .mobile-menu { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+        .mobile-menu.show { display: flex; }
+        .mobile-menu a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            padding: 12px 16px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        .mobile-menu a:hover, .mobile-menu a.active {
+            color: var(--text-primary);
+            background: rgba(255, 87, 34, 0.1);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 1024px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: flex; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .token-item { flex-wrap: wrap; }
+            .token-progress { width: 100%; order: 3; }
+            .token-stats { order: 2; }
+            .live-header { flex-direction: column; align-items: stretch; }
+            .tab-filters { justify-content: center; }
+            .search-box { max-width: 100%; }
+        }
+        @media (max-width: 640px) {
+            .stats-container { grid-template-columns: 1fr; }
+            .features-grid { grid-template-columns: 1fr; }
+            .hero-buttons { flex-direction: column; align-items: center; }
+            .hero-buttons .btn { width: 100%; max-width: 280px; justify-content: center; }
+            .token-stats { width: 100%; justify-content: space-between; }
+            .tab-filters { flex-wrap: wrap; }
+            .tab-btn { padding: 8px 16px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <img src="logo.jpg" alt="PGA.FUN">
+                </div>
+                <span class="logo-text">PGA.FUN</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="index.html" class="active">首页</a>
+                <a href="hot.html">热门代币</a>
+                <a href="create.html">创建代币</a>
+                <a href="profile.html">个人中心</a>
+            </div>
+
+            <div class="nav-right">
+                <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">
+                    <span id="themeIcon">🌙</span>
+                </button>
+                <button class="wallet-btn">连接钱包</button>
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()" title="菜单">☰</button>
+            </div>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="index.html" class="active">首页</a>
+            <a href="hot.html">热门代币</a>
+            <a href="create.html">创建代币</a>
+            <a href="profile.html">个人中心</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <div class="hero-badge">🚀 基于 PGP Chain 构建</div>
+            <h1><span>一键发行</span> 你的 MEME 代币</h1>
+            <p class="hero-desc">即刻交易 · 公平启动</p>
+            <div class="hero-buttons">
+                <a href="create.html" class="btn btn-primary">🚀 创建代币</a>
+                <a href="hot.html" class="btn btn-secondary">探索代币</a>
+            </div>
+        </section>
+
+        <section class="stats-section">
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-value" data-target="12847" data-suffix="" data-prefix="">12,847</div>
+                    <div class="stat-label">已发行代币</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" data-target="42.5" data-suffix="M" data-prefix="$">$42.5M</div>
+                    <div class="stat-label">24h 交易量</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" data-target="89234" data-suffix="" data-prefix="">89,234</div>
+                    <div class="stat-label">活跃交易者</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="live-section">
+            <div class="live-header">
+                <div class="live-title">
+                    <span class="live-indicator"></span>
+                    实时交易数据
+                </div>
+                <div class="tab-filters">
+                    <button class="tab-btn active" onclick="switchTab(this, 'new')">新创建</button>
+                    <button class="tab-btn" onclick="switchTab(this, 'almost')">即将打满</button>
+                    <button class="tab-btn" onclick="switchTab(this, 'launched')">已发射</button>
+                </div>
+                <div class="search-box">
+                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    <input type="text" class="search-input" placeholder="搜索代币...">
+                </div>
+            </div>
+
+            <div class="tokens-list" id="tokenList">
+                <!-- 新创建 - 10个 -->
+                <a href="detail.html?id=6" class="token-item" data-category="new">
+                    <div class="token-rank">1</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #8b5cf6, #6366f1)">👑</div>
+                    <div class="token-info">
+                        <div class="token-name">King Coin</div>
+                        <div class="token-meta">创建者: 0x8b9c...0d1e · 3分钟前</div>
+                        <div class="token-tags">
+                            <span class="token-tag type">MEME</span>
+                            <span class="token-tag pool">PGA</span>
+                        </div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">12% 进度</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 12%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$12.4K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$3.2K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status progress">新创建</span>
+                </a>
+
+                <a href="detail.html?id=2" class="token-item" data-category="new">
+                    <div class="token-rank">2</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #6366f1, #8b5cf6)">🚀</div>
+                    <div class="token-info">
+                        <div class="token-name">Moon Rocket</div>
+                        <div class="token-meta">创建者: 0x9e8f...1a2b · 5分钟前</div>
+                        <div class="token-tags">
+                            <span class="token-tag type">AI</span>
+                            <span class="token-tag pool">FIST</span>
+                        </div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">45% 进度</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 45%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$67.8K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$23.1K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status progress">新创建</span>
+                </a>
+
+                <a href="detail.html?id=4" class="token-item" data-category="new">
+                    <div class="token-rank">3</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #f59e0b, #ef4444)">🔥</div>
+                    <div class="token-info">
+                        <div class="token-name">Fire Token</div>
+                        <div class="token-meta">创建者: 0x1a2b...3c4d · 25分钟前</div>
+                        <div class="token-tags">
+                            <span class="token-tag type">DEFI</span>
+                            <span class="token-tag pool">BTCD</span>
+                        </div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">34% 进度</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 34%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$42.1K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$15.3K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status progress">新创建</span>
+                </a>
+
+                <a href="detail.html?id=9" class="token-item" data-category="new">
+                    <div class="token-rank">4</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #10b981, #059669)">🌿</div>
+                    <div class="token-info">
+                        <div class="token-name">Green Leaf</div>
+                        <div class="token-meta">创建者: 0x2b3c...4d5e · 32分钟前</div>
+                        <div class="token-tags">
+                            <span class="token-tag type">CLAW</span>
+                            <span class="token-tag pool">PGA</span>
+                        </div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">18% 进度</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 18%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$28.5K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$8.7K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status progress">新创建</span>
+                </a>
+
+                <a href="detail.html?id=10" class="token-item" data-category="new">
+                    <div class="token-rank">5</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #ec4899, #f43f5e)">🦄</div>
+                    <div class="token-info">
+                        <div class="token-name">Unicorn Magic</div>
+                        <div class="token-meta">创建者: 0x3c4d...5e6f · 45分钟前</div>
+                        <div class="token-tags">
+                            <span class="token-tag type">RWA</span>
+                            <span class="token-tag pool">FIST</span>
+                        </div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">8% 进度</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 8%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$15.2K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$4.1K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status progress">新创建</span>
+                </a>
+
+                <a href="detail.html?id=11" class="token-item" data-category="new">
+                    <div class="token-rank">6</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #06b6d4, #3b82f6)">⚡</div>
+                    <div class="token-info">
+                        <div class="token-name">Thunder Bolt</div>
+                        <div class="token-meta">创建者: 0x4d5e...6f7a · 52分钟前</div>
+                        <div class="token-tags">
+                            <span class="token-tag type">GEMFI</span>
+                            <span class="token-tag pool">BTCD</span>
+                        </div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">22% 进度</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 22%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$35.8K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$11.2K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status progress">新创建</span>
+                </a>
+
+                <a href="detail.html?id=12" class="token-item" data-category="new">
+                    <div class="token-rank">7</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #f97316, #ea580c)">🍊</div>
+                    <div class="token-info">
+                        <div class="token-name">Orange Juice</div>
+                        <div class="token-meta">创建者: 0x5e6f...7a8b · 1小时前</div>
+                        <div class="token-tags">
+                            <span class="token-tag type">MEME</span>
+                            <span class="token-tag pool">PGA</span>
+                        </div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">15% 进度</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 15%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$22.3K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$6.8K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status progress">新创建</span>
+                </a>
+
+                <a href="detail.html?id=13" class="token-item" data-category="new">
+                    <div class="token-rank">8</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #8b5cf6, #a855f7)">🐉</div>
+                    <div class="token-info">
+                        <div class="token-name">Dragon Fire</div>
+                        <div class="token-meta">创建者: 0x6f7a...8b9c · 1小时前</div>
+                        <div class="token-tags">
+                            <span class="token-tag type">AI</span>
+                            <span class="token-tag pool">FIST</span>
+                        </div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">28% 进度</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 28%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$48.6K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$14.5K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status progress">新创建</span>
+                </a>
+
+                <a href="detail.html?id=14" class="token-item" data-category="new">
+                    <div class="token-rank">9</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #14b8a6, #0d9488)">🌊</div>
+                    <div class="token-info">
+                        <div class="token-name">Ocean Wave</div>
+                        <div class="token-meta">创建者: 0x7a8b...9c0d · 1.5小时前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">5% 进度</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 5%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$9.8K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$2.3K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status progress">新创建</span>
+                </a>
+
+                <a href="detail.html?id=15" class="token-item" data-category="new">
+                    <div class="token-rank">10</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #eab308, #ca8a04)">⭐</div>
+                    <div class="token-info">
+                        <div class="token-name">Star Light</div>
+                        <div class="token-meta">创建者: 0x8b9c...0d1e · 2小时前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">38% 进度</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 38%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$58.2K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$18.7K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status progress">新创建</span>
+                </a>
+
+                <!-- 即将打满 - 10个 -->
+                <a href="detail.html?id=3" class="token-item" data-category="almost" style="display: none;">
+                    <div class="token-rank">1</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #22d3ee, #06b6d4)">💎</div>
+                    <div class="token-info">
+                        <div class="token-name">Diamond Hands</div>
+                        <div class="token-meta">创建者: 0x3d4e...5f6a · 12分钟前</div>
+                        <div class="token-tags">
+                            <span class="token-tag type">DEFI</span>
+                            <span class="token-tag pool">PGA</span>
+                        </div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">92% 即将打满!</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 92%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$198.2K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$89.5K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status almost">即将打满</span>
+                </a>
+
+                <a href="detail.html?id=1" class="token-item" data-category="almost" style="display: none;">
+                    <div class="token-rank">2</div>
+                    <div class="token-icon">🦎</div>
+                    <div class="token-info">
+                        <div class="token-name">Lizard Tom</div>
+                        <div class="token-meta">创建者: 0x7a8b...3c4d · 2分钟前</div>
+                        <div class="token-tags">
+                            <span class="token-tag type">MEME</span>
+                            <span class="token-tag pool">PGA</span>
+                        </div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">78% 进度</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 78%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$125.4K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$45.2K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status almost">即将打满</span>
+                </a>
+
+                <a href="detail.html?id=16" class="token-item" data-category="almost" style="display: none;">
+                    <div class="token-rank">3</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #ec4899, #f43f5e)">❤️</div>
+                    <div class="token-info">
+                        <div class="token-name">Love Token</div>
+                        <div class="token-meta">创建者: 0x9a0b...1c2d · 18分钟前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">88% 即将打满!</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 88%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$245.6K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$98.3K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status almost">即将打满</span>
+                </a>
+
+                <a href="detail.html?id=17" class="token-item" data-category="almost" style="display: none;">
+                    <div class="token-rank">4</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #a855f7, #7c3aed)">🍇</div>
+                    <div class="token-info">
+                        <div class="token-name">Grape Juice</div>
+                        <div class="token-meta">创建者: 0x0b1c...2d3e · 25分钟前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">85% 即将打满!</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$178.3K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$72.1K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status almost">即将打满</span>
+                </a>
+
+                <a href="detail.html?id=18" class="token-item" data-category="almost" style="display: none;">
+                    <div class="token-rank">5</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #3b82f6, #2563eb)">🐳</div>
+                    <div class="token-info">
+                        <div class="token-name">Blue Whale</div>
+                        <div class="token-meta">创建者: 0x1c2d...3e4f · 30分钟前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">90% 即将打满!</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$312.5K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$145.8K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status almost">即将打满</span>
+                </a>
+
+                <a href="detail.html?id=19" class="token-item" data-category="almost" style="display: none;">
+                    <div class="token-rank">6</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #10b981, #059669)">🐸</div>
+                    <div class="token-info">
+                        <div class="token-name">Pepe King</div>
+                        <div class="token-meta">创建者: 0x2d3e...4f5a · 35分钟前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">87% 即将打满!</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 87%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$198.7K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$85.4K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status almost">即将打满</span>
+                </a>
+
+                <a href="detail.html?id=20" class="token-item" data-category="almost" style="display: none;">
+                    <div class="token-rank">7</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706)">🦁</div>
+                    <div class="token-info">
+                        <div class="token-name">Lion King</div>
+                        <div class="token-meta">创建者: 0x3e4f...5a6b · 40分钟前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">86% 即将打满!</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 86%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$165.2K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$68.9K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status almost">即将打满</span>
+                </a>
+
+                <a href="detail.html?id=21" class="token-item" data-category="almost" style="display: none;">
+                    <div class="token-rank">8</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5)">🦅</div>
+                    <div class="token-info">
+                        <div class="token-name">Eagle Eye</div>
+                        <div class="token-meta">创建者: 0x4f5a...6b7c · 45分钟前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">91% 即将打满!</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 91%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$278.9K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$125.6K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status almost">即将打满</span>
+                </a>
+
+                <a href="detail.html?id=22" class="token-item" data-category="almost" style="display: none;">
+                    <div class="token-rank">9</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #14b8a6, #0d9488)">🐢</div>
+                    <div class="token-info">
+                        <div class="token-name">Turtle Power</div>
+                        <div class="token-meta">创建者: 0x5a6b...7c8d · 50分钟前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">89% 即将打满!</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 89%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$218.4K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$92.3K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status almost">即将打满</span>
+                </a>
+
+                <a href="detail.html?id=23" class="token-item" data-category="almost" style="display: none;">
+                    <div class="token-rank">10</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626)">🦊</div>
+                    <div class="token-info">
+                        <div class="token-name">Fox Spirit</div>
+                        <div class="token-meta">创建者: 0x6b7c...8d9e · 55分钟前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">84% 即将打满!</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 84%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$152.7K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$61.4K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status almost">即将打满</span>
+                </a>
+
+                <!-- 已发射 - 10个 -->
+                <a href="detail.html?id=5" class="token-item" data-category="launched" style="display: none;">
+                    <div class="token-rank">1</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #10b981, #059669)">🌿</div>
+                    <div class="token-info">
+                        <div class="token-name">Green Earth</div>
+                        <div class="token-meta">创建者: 0x5e6f...7a8b · 1小时前</div>
+                        <div class="token-tags">
+                            <span class="token-tag type">RWA</span>
+                            <span class="token-tag pool">BTCD</span>
+                        </div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">🎉 已发射上架交易所</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill graduated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$1.2M</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$456K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status graduated">已发射</span>
+                </a>
+
+                <a href="detail.html?id=24" class="token-item" data-category="launched" style="display: none;">
+                    <div class="token-rank">2</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed)">🎮</div>
+                    <div class="token-info">
+                        <div class="token-name">Game Master</div>
+                        <div class="token-meta">创建者: 0x7c8d...9e0f · 2小时前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">🎉 已发射上架交易所</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill graduated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$2.5M</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$890K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status graduated">已发射</span>
+                </a>
+
+                <a href="detail.html?id=25" class="token-item" data-category="launched" style="display: none;">
+                    <div class="token-rank">3</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706)">🍔</div>
+                    <div class="token-info">
+                        <div class="token-name">Burger Coin</div>
+                        <div class="token-meta">创建者: 0x8d9e...0f1a · 3小时前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">🎉 已发射上架交易所</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill graduated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$890K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$234K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status graduated">已发射</span>
+                </a>
+
+                <a href="detail.html?id=26" class="token-item" data-category="launched" style="display: none;">
+                    <div class="token-rank">4</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #ec4899, #db2777)">💄</div>
+                    <div class="token-info">
+                        <div class="token-name">Beauty Token</div>
+                        <div class="token-meta">创建者: 0x9e0f...1a2b · 4小时前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">🎉 已发射上架交易所</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill graduated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$650K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$178K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status graduated">已发射</span>
+                </a>
+
+                <a href="detail.html?id=27" class="token-item" data-category="launched" style="display: none;">
+                    <div class="token-rank">5</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2)">🏃</div>
+                    <div class="token-info">
+                        <div class="token-name">Runner Pro</div>
+                        <div class="token-meta">创建者: 0x0f1a...2b3c · 5小时前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">🎉 已发射上架交易所</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill graduated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$1.8M</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$567K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status graduated">已发射</span>
+                </a>
+
+                <a href="detail.html?id=28" class="token-item" data-category="launched" style="display: none;">
+                    <div class="token-rank">6</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5)">📚</div>
+                    <div class="token-info">
+                        <div class="token-name">Study Hard</div>
+                        <div class="token-meta">创建者: 0x1a2b...3c4d · 6小时前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">🎉 已发射上架交易所</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill graduated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$420K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$98K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status graduated">已发射</span>
+                </a>
+
+                <a href="detail.html?id=29" class="token-item" data-category="launched" style="display: none;">
+                    <div class="token-rank">7</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #22c55e, #16a34a)">🌱</div>
+                    <div class="token-info">
+                        <div class="token-name">Seed Growth</div>
+                        <div class="token-meta">创建者: 0x2b3c...4d5e · 7小时前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">🎉 已发射上架交易所</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill graduated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$780K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$210K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status graduated">已发射</span>
+                </a>
+
+                <a href="detail.html?id=30" class="token-item" data-category="launched" style="display: none;">
+                    <div class="token-rank">8</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #f97316, #ea580c)">🎯</div>
+                    <div class="token-info">
+                        <div class="token-name">Target Hit</div>
+                        <div class="token-meta">创建者: 0x3c4d...5e6f · 8小时前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">🎉 已发射上架交易所</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill graduated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$1.1M</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$345K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status graduated">已发射</span>
+                </a>
+
+                <a href="detail.html?id=31" class="token-item" data-category="launched" style="display: none;">
+                    <div class="token-rank">9</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #eab308, #ca8a04)">⚡</div>
+                    <div class="token-info">
+                        <div class="token-name">Energy Boost</div>
+                        <div class="token-meta">创建者: 0x4d5e...6f7a · 9小时前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">🎉 已发射上架交易所</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill graduated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$920K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$278K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status graduated">已发射</span>
+                </a>
+
+                <a href="detail.html?id=32" class="token-item" data-category="launched" style="display: none;">
+                    <div class="token-rank">10</div>
+                    <div class="token-icon" style="background: linear-gradient(135deg, #14b8a6, #0d9488)">🎵</div>
+                    <div class="token-info">
+                        <div class="token-name">Music Note</div>
+                        <div class="token-meta">创建者: 0x5e6f...7a8b · 10小时前</div>
+                    </div>
+                    <div class="token-progress">
+                        <div class="progress-text">🎉 已发射上架交易所</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill graduated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="token-stats">
+                        <div class="token-stat">
+                            <div class="token-stat-value">$560K</div>
+                            <div class="token-stat-label">市值</div>
+                        </div>
+                        <div class="token-stat">
+                            <div class="token-stat-value">$145K</div>
+                            <div class="token-stat-label">交易量</div>
+                        </div>
+                    </div>
+                    <span class="token-status graduated">已发射</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="features-section">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📈</div>
+                    <h3>价格递增</h3>
+                    <p>随购买增加，价格自动上涨</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>毕业机制</h3>
+                    <p>达标后自动上架 DEX</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">💧</div>
+                    <h3>流动性锁定</h3>
+                    <p>毕业自动添加流动性</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">⚖️</div>
+                    <h3>公平启动</h3>
+                    <p>无预挖无预留，人人平等</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        © 2025 PGA.FUN. Built on PGP Chain. All rights reserved.
+    </footer>
+
+    <script>
+        // Theme toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            const currentTheme = html.getAttribute('data-theme');
+            
+            if (currentTheme === 'light') {
+                html.removeAttribute('data-theme');
+                icon.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                html.setAttribute('data-theme', 'light');
+                icon.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.getElementById('themeIcon').textContent = '☀️';
+        }
+
+        function switchTab(btn, category) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.querySelectorAll('.token-item').forEach(item => {
+                if (item.dataset.category === category) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            const visibleItems = document.querySelectorAll('.token-item[data-category="' + category + '"');
+            visibleItems.forEach((item, index) => {
+                item.querySelector('.token-rank').textContent = index + 1;
+            });
+        }
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('show');
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            if (mobileMenu.classList.contains('show') && 
+                !mobileMenu.contains(event.target) && 
+                !mobileMenuBtn.contains(event.target)) {
+                mobileMenu.classList.remove('show');
+            }
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobileMenu').classList.remove('show');
+            });
+        });
+
+        // Animated Statistics - Rolling Number Effect
+        const statElements = document.querySelectorAll('.stat-value');
+        
+        function formatNumber(num, prefix = '', suffix = '') {
+            if (suffix === 'M') {
+                return prefix + num.toFixed(1) + 'M';
+            }
+            return prefix + num.toLocaleString('en-US');
+        }
+        
+        function animateNumber(element, start, end, duration, prefix = '', suffix = '') {
+            const range = end - start;
+            const minTimer = 50;
+            let stepTime = Math.abs(Math.floor(duration / range));
+            stepTime = Math.max(stepTime, minTimer);
+            
+            let startTime = new Date().getTime();
+            let endTime = startTime + duration;
+            let timer;
+            
+            function run() {
+                let now = new Date().getTime();
+                let remaining = Math.max((endTime - now) / duration, 0);
+                let value = Math.round(end - (remaining * range));
+                
+                if (suffix === 'M') {
+                    value = end - (remaining * range);
+                    element.textContent = formatNumber(value, prefix, suffix);
+                } else {
+                    element.textContent = formatNumber(value, prefix, suffix);
+                }
+                
+                // Add jump/roll animation class
+                element.style.transform = 'translateY(-2px)';
+                element.style.transition = 'transform 0.1s ease';
+                setTimeout(() => {
+                    element.style.transform = 'translateY(0)';
+                }, 100);
+                
+                if (value == end) {
+                    clearInterval(timer);
+                }
+            }
+            
+            timer = setInterval(run, stepTime);
+            run();
+        }
+        
+        function animateAllStats() {
+            statElements.forEach(stat => {
+                const target = parseFloat(stat.dataset.target);
+                const prefix = stat.dataset.prefix || '';
+                const suffix = stat.dataset.suffix || '';
+                const currentText = stat.textContent;
+                
+                // Parse current value from text
+                let currentValue = 0;
+                if (suffix === 'M') {
+                    const match = currentText.match(/[\d.]+/);
+                    currentValue = match ? parseFloat(match[0]) : 0;
+                } else {
+                    currentValue = parseInt(currentText.replace(/[^\d]/g, '')) || 0;
+                }
+                
+                // Animate with variation (randomize slightly for realistic effect)
+                const variation = (Math.random() - 0.5) * 0.1; // ±5% variation
+                const variedTarget = target * (1 + variation);
+                
+                animateNumber(stat, currentValue, variedTarget, 2000, prefix, suffix);
+            });
+        }
+        
+        // Initial animation on page load
+        setTimeout(animateAllStats, 1000);
+        
+        // Repeat animation every 30 seconds
+        setInterval(animateAllStats, 30000);
+    </script>
+</body>
+</html>

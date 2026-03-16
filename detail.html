@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lizard Tom ($TOM) - 代币详情 - PGA.FUN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff5722;
+            --primary-light: #ff8a65;
+            --bg-dark: #000000;
+            --bg-card: #0a0a0a;
+            --bg-hover: #141414;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --border: rgba(255, 87, 34, 0.2);
+            --gradient-1: linear-gradient(135deg, #ff5722, #ff8a65);
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        [data-theme="light"] {
+            --bg-dark: #f5f5f5;
+            --bg-card: #ffffff;
+            --bg-hover: #f0f0f0;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border: rgba(255, 87, 34, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { transition: background 0.3s, color 0.3s; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-dark); color: var(--text-primary); min-height: 100vh; }
+
+        .bg-grid {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(circle at 1px 1px, rgba(255, 87, 34, 0.06) 1px, transparent 0);
+            background-size: 40px 40px; pointer-events: none; z-index: 0;
+        }
+        [data-theme="light"] .bg-grid { background-image: radial-gradient(circle at 1px 1px, rgba(255, 87, 34, 0.1) 1px, transparent 0); }
+
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            padding: 0 32px; background: var(--bg-card);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        [data-theme="light"] nav { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+
+        .nav-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; height: 64px; }
+
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .logo-icon { width: 36px; height: 36px; border-radius: 8px; overflow: hidden; }
+        .logo-icon img { width: 100%; height: 100%; object-fit: cover; }
+        
+        /* Dark mode - gold logo background */
+        html:not([data-theme="light"]) .logo-icon,
+        html:not([data-theme="light"]) .logo-icon img {
+            background: linear-gradient(135deg, #FFD700, #FFA500) !important;
+        }
+        .logo-text { font-size: 20px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px; }
+
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--text-primary); background: rgba(255, 87, 34, 0.1); }
+
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+
+        .theme-toggle { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-hover); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-primary); font-size: 18px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+        .theme-toggle:hover { border-color: var(--primary); }
+        [data-theme="light"] .theme-toggle { border-color: rgba(0, 0, 0, 0.1); }
+
+        .wallet-btn { padding: 10px 24px; background: var(--gradient-1); border: none; border-radius: 24px; color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .wallet-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255, 87, 34, 0.4); }
+
+        main { position: relative; z-index: 1; padding-top: 64px; }
+
+        /* Token Header */
+        .token-header-section { padding: 32px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        [data-theme="light"] .token-header-section { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+        .token-header { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-start; }
+        .token-info-main { display: flex; align-items: center; gap: 20px; }
+        .token-icon-large { width: 80px; height: 80px; border-radius: 50%; background: var(--gradient-1); display: flex; align-items: center; justify-content: center; font-size: 40px; }
+        .token-title h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+        .token-symbol-badge { padding: 4px 12px; background: rgba(255, 87, 34, 0.1); border: 1px solid var(--border); border-radius: 100px; font-size: 14px; color: var(--primary-light); }
+
+        /* Social Links - 媒体链接 */
+        .social-links { display: flex; gap: 10px; margin-top: 12px; }
+        .social-btn { padding: 8px 16px; background: var(--bg-hover); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: var(--text-secondary); font-size: 13px; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: all 0.3s; }
+        [data-theme="light"] .social-btn { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .social-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        .token-actions { display: flex; gap: 12px; }
+        .action-btn { padding: 12px 24px; background: var(--gradient-1); border: none; border-radius: 10px; color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .action-btn:hover { box-shadow: 0 4px 16px rgba(255, 87, 34, 0.4); }
+        .action-btn-secondary { padding: 12px 24px; background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: var(--text-secondary); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        [data-theme="light"] .action-btn-secondary { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .action-btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* Price Info */
+        .price-section { padding: 24px 32px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        [data-theme="light"] .price-section { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+        .price-container { max-width: 1200px; margin: 0 auto; }
+        .price-row { display: flex; align-items: baseline; gap: 16px; }
+        .current-price { font-size: 48px; font-weight: 800; }
+        .price-change { padding: 8px 16px; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 100px; font-size: 16px; color: var(--success); font-weight: 600; }
+
+        /* Stats Grid */
+        .stats-section { padding: 24px 32px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        [data-theme="light"] .stats-section { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+        .stats-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); gap: 24px; }
+        .stat-item { text-align: center; }
+        .stat-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+        .stat-value { font-size: 18px; font-weight: 700; }
+
+        /* Chart Section */
+        .chart-section { padding: 32px; }
+        .chart-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr; gap: 32px; }
+
+        .chart-card { background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 24px; }
+        [data-theme="light"] .chart-card { border: 1px solid rgba(0, 0, 0, 0.08); }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .chart-title { font-size: 18px; font-weight: 700; }
+        .timeframes { display: flex; gap: 8px; }
+        .timeframe-btn { padding: 6px 12px; background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: var(--text-secondary); font-size: 12px; cursor: pointer; transition: all 0.3s; }
+        [data-theme="light"] .timeframe-btn { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .timeframe-btn:hover, .timeframe-btn.active { background: var(--gradient-1); border-color: var(--primary); color: white; }
+
+        /* Candlestick Chart */
+        .candlestick-chart { height: 400px; position: relative; background: linear-gradient(180deg, rgba(255, 87, 34, 0.05), transparent); border-radius: 12px; padding: 20px; }
+        .chart-grid { position: absolute; top: 20px; left: 60px; right: 20px; bottom: 40px; border-left: 1px solid rgba(255, 255, 255, 0.1); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .grid-line { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(255, 255, 255, 0.05); }
+        .candlesticks { position: absolute; top: 20px; left: 60px; right: 20px; bottom: 40px; display: flex; align-items: flex-end; justify-content: space-around; padding: 0 20px; }
+        .candle { width: 12px; position: relative; }
+        .candle-body { width: 100%; border-radius: 2px; }
+        .candle-wick { position: absolute; left: 50%; transform: translateX(-50%); width: 2px; background: currentColor; }
+        .candle.green { color: var(--success); }
+        .candle.green .candle-body { background: var(--success); }
+        .candle.red { color: var(--danger); }
+        .candle.red .candle-body { background: var(--danger); }
+
+        /* Trade Panel */
+        .trade-panel { background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 24px; }
+        [data-theme="light"] .trade-panel { border: 1px solid rgba(0, 0, 0, 0.08); }
+        .trade-tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+        .trade-tab { flex: 1; padding: 12px; background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: var(--text-secondary); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        [data-theme="light"] .trade-tab { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .trade-tab.active.buy { background: var(--success); border-color: var(--success); color: white; }
+        .trade-tab.active.sell { background: var(--danger); border-color: var(--danger); color: white; }
+
+        .trade-form { margin-bottom: 16px; }
+        .trade-form-group { margin-bottom: 16px; }
+        .trade-form-label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+        .trade-form-input { width: 100%; padding: 14px 16px; background: var(--bg-hover); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; color: var(--text-primary); font-size: 16px; outline: none; }
+        [data-theme="light"] .trade-form-input { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .trade-form-input::placeholder { color: var(--text-secondary); }
+
+        /* 滑点设置按钮 */
+        .slippage-setting { margin-bottom: 16px; }
+        .slippage-btn { width: 100%; padding: 10px; background: var(--bg-hover); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: var(--text-secondary); font-size: 13px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        [data-theme="light"] .slippage-btn { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .slippage-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        .trade-btn { width: 100%; padding: 16px; background: var(--success); border: none; border-radius: 12px; color: white; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s; }
+        .trade-btn:hover { opacity: 0.9; }
+        .trade-btn.sell { background: var(--danger); }
+
+        /* 持币用户 */
+        .holders-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+        [data-theme="light"] .holders-section { border-top: 1px solid rgba(0, 0, 0, 0.08); }
+        .holders-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-secondary); }
+        .holders-list { display: flex; flex-direction: column; gap: 8px; }
+        .holder-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--bg-hover); border-radius: 8px; }
+        .holder-address { font-size: 13px; color: var(--text-secondary); font-family: monospace; }
+        .holder-amount { font-size: 13px; font-weight: 600; }
+
+        /* 弹窗样式 */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.7); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-overlay.show { display: flex; }
+        .modal { background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 24px; width: 90%; max-width: 400px; }
+        [data-theme="light"] .modal { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-title { font-size: 18px; font-weight: 700; }
+        .modal-close { background: none; border: none; color: var(--text-secondary); font-size: 20px; cursor: pointer; }
+        .modal-close:hover { color: var(--text-primary); }
+        .slippage-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+        .slippage-option { padding: 10px; background: var(--bg-hover); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: var(--text-secondary); font-size: 14px; cursor: pointer; transition: all 0.3s; text-align: center; }
+        [data-theme="light"] .slippage-option { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .slippage-option:hover, .slippage-option.active { border-color: var(--primary); color: var(--primary); background: rgba(255, 87, 34, 0.1); }
+        .custom-slippage { display: flex; gap: 8px; align-items: center; }
+        .custom-slippage input { flex: 1; padding: 10px; background: var(--bg-hover); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: var(--text-primary); font-size: 14px; outline: none; }
+        [data-theme="light"] .custom-slippage input { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .custom-slippage span { color: var(--text-secondary); font-size: 14px; }
+        .save-btn { width: 100%; margin-top: 16px; padding: 12px; background: var(--gradient-1); border: none; border-radius: 10px; color: white; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+        /* 交易记录 */
+        .tx-section { padding: 32px; }
+        .tx-container { max-width: 1200px; margin: 0 auto; }
+        .tx-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+        .tx-list { display: flex; flex-direction: column; gap: 12px; }
+        .tx-item { display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; }
+        [data-theme="light"] .tx-item { border: 1px solid rgba(0, 0, 0, 0.08); }
+        .tx-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .tx-icon.buy { background: rgba(34, 197, 94, 0.1); color: var(--success); }
+        .tx-icon.sell { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+        .tx-info { flex: 1; }
+        .tx-type { font-size: 14px; font-weight: 600; }
+        .tx-type.buy { color: var(--success); }
+        .tx-type.sell { color: var(--danger); }
+        .tx-address { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+        .tx-amount { text-align: right; }
+        .tx-value { font-size: 14px; font-weight: 600; }
+        .tx-time { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+        footer { padding: 40px 32px; border-top: 1px solid rgba(255, 255, 255, 0.05); text-align: center; color: var(--text-secondary); font-size: 13px; }
+        [data-theme="light"] footer { border-top: 1px solid rgba(0, 0, 0, 0.1); }
+
+        /* Mobile Menu */
+        .mobile-menu-btn { display: none; width: 40px; height: 40px; background: var(--bg-hover); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: var(--text-primary); font-size: 20px; cursor: pointer; transition: all 0.3s; align-items: center; justify-content: center; }
+        .mobile-menu-btn:hover { border-color: var(--primary); }
+        [data-theme="light"] .mobile-menu-btn { border-color: rgba(0, 0, 0, 0.1); }
+
+        .mobile-menu { display: none; position: absolute; top: 64px; left: 0; right: 0; background: var(--bg-card); border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding: 16px; flex-direction: column; gap: 8px; z-index: 999; animation: slideDown 0.3s ease; }
+        [data-theme="light"] .mobile-menu { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+        .mobile-menu.show { display: flex; }
+        .mobile-menu a { color: var(--text-secondary); text-decoration: none; font-size: 15px; font-weight: 500; padding: 12px 16px; border-radius: 10px; transition: all 0.3s; }
+        .mobile-menu a:hover, .mobile-menu a.active { color: var(--text-primary); background: rgba(255, 87, 34, 0.1); }
+
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 1024px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: flex; }
+            .token-header { flex-direction: column; gap: 20px; }
+            .token-actions { width: 100%; }
+            .stats-container { grid-template-columns: repeat(3, 1fr); }
+            .chart-container { grid-template: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .stats-container { grid-template-columns: repeat(2, 1fr); }
+            .current-price { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <div class="logo-icon"><img src="logo.jpg" alt="PGA.FUN"></div>
+                <span class="logo-text">PGA.FUN</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html">首页</a>
+                <a href="hot.html">热门代币</a>
+                <a href="create.html">创建</a>
+            </div>
+            <div class="nav-right">
+                <button class="theme-toggle" onclick="toggleTheme()" title="切换主题"><span id="themeIcon">🌙</span></button>
+                <button class="wallet-btn">连接钱包</button>
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()" title="菜单">☰</button>
+            </div>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="index.html">首页</a>
+            <a href="hot.html">热门代币</a>
+            <a href="create.html">创建</a>
+            <a href="profile.html">个人中心</a>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Token Header -->
+        <section class="token-header-section">
+            <div class="token-header">
+                <div class="token-info-main">
+                    <div class="token-icon-large">🦎</div>
+                    <div class="token-title">
+                        <h1>Lizard Tom <span class="token-symbol-badge">$TOM</span></h1>
+                        <!-- 社交链接：推特、电报、Discord、官网 -->
+                        <div class="social-links">
+                            <a href="#" class="social-btn">🐦 Twitter</a>
+                            <a href="#" class="social-btn">✈️ Telegram</a>
+                            <a href="#" class="social-btn">💬 Discord</a>
+                            <a href="#" class="social-btn">🌐 官网</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="token-actions">
+                    <button class="action-btn-secondary">📤 分享</button>
+                    <button class="action-btn-secondary">⭐ 收藏</button>
+                    <button class="action-btn">🔗 合约地址</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Price Section -->
+        <section class="price-section">
+            <div class="price-container">
+                <div class="price-row">
+                    <div class="current-price">$0.00042069</div>
+                    <div class="price-change">+420.69% (24h)</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats -->
+        <section class="stats-section">
+            <div class="stats-container">
+                <div class="stat-item"><div class="stat-label">市值</div><div class="stat-value">$1.2M</div></div>
+                <div class="stat-item"><div class="stat-label">24h 交易量</div><div class="stat-value">$523.4K</div></div>
+                <div class="stat-item"><div class="stat-label">持有者</div><div class="stat-value">3,420</div></div>
+                <div class="stat-item"><div class="stat-label">流动性</div><div class="stat-value">$456K</div></div>
+                <div class="stat-item"><div class="stat-label">发射进度</div><div class="stat-value">87%</div></div>
+                <div class="stat-item"><div class="stat-label">总供应量</div><div class="stat-value">1B</div></div>
+            </div>
+        </section>
+
+        <!-- Chart + Trade Panel -->
+        <section class="chart-section">
+            <div class="chart-container">
+                <!-- K线图表 -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">价格走势</div>
+                        <div class="timeframes">
+                            <button class="timeframe-btn">1H</button>
+                            <button class="timeframe-btn">4H</button>
+                            <button class="timeframe-btn active">1D</button>
+                            <button class="timeframe-btn">1W</button>
+                            <button class="timeframe-btn">1M</button>
+                        </div>
+                    </div>
+
+                    <div class="candlestick-chart">
+                        <div class="chart-grid">
+                            <div class="grid-line" style="top: 20%"></div>
+                            <div class="grid-line" style="top: 40%"></div>
+                            <div class="grid-line" style="top: 60%"></div>
+                            <div class="grid-line" style="top: 80%"></div>
+                        </div>
+                        <div class="candlesticks">
+                            <div class="candle green" style="height: 60%"><div class="candle-wick" style="top: -20%; height: 40%"></div><div class="candle-body" style="height: 60%"></div></div>
+                            <div class="candle red" style="height: 40%"><div class="candle-wick" style="top: -10%; height: 20%"></div><div class="candle-body" style="height: 40%; margin-top: 10%"></div></div>
+                            <div class="candle green" style="height: 80%"><div class="candle-wick" style="top: -30%; height: 50%"></div><div class="candle-body" style="height: 80%"></div></div>
+                            <div class="candle green" style="height: 50%"><div class="candle-wick" style="top: -15%; height: 30%"></div><div class="candle-body" style="height: 50%"></div></div>
+                            <div class="candle red" style="height: 30%"><div class="candle-wick" style="top: -10%; height: 20%"></div><div class="candle-body" style="height: 30%; margin-top: 10%"></div></div>
+                            <div class="candle green" style="height: 90%"><div class="candle-wick" style="top: -25%; height: 40%"></div><div class="candle-body" style="height: 90%"></div></div>
+                            <div class="candle green" style="height: 70%"><div class="candle-wick" style="top: -20%; height: 35%"></div><div class="candle-body" style="height: 70%"></div></div>
+                            <div class="candle red" style="height: 45%"><div class="candle-wick" style="top: -15%; height: 30%"></div><div class="candle-body" style="height: 45%; margin-top: 15%"></div></div>
+                            <div class="candle green" style="height: 85%"><div class="candle-wick" style="top: -30%; height: 50%"></div><div class="candle-body" style="height: 85%"></div></div>
+                            <div class="candle green" style="height: 95%"><div class="candle-wick" style="top: -20%; height: 35%"></div><div class="candle-body" style="height: 95%"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 交易面板 -->
+                <div class="trade-panel">
+                    <div class="trade-tabs">
+                        <button class="trade-tab active buy">买入</button>
+                        <button class="trade-tab sell">卖出</button>
+                    </div>
+
+                    <div class="trade-form">
+                        <div class="trade-form-group"><label class="trade-form-label">价格 (ETH)</label><input type="text" class="trade-form-input" placeholder="0.00042069"></div>
+                        <div class="trade-form-group"><label class="trade-form-label">数量 (TOM)</label><input type="text" class="trade-form-input" placeholder="0.00"></div>
+                        <div class="trade-form-group"><label class="trade-form-label">总额 (ETH)</label><input type="text" class="trade-form-input" placeholder="0.00"></div>
+                    </div>
+
+                    <!-- 滑点设置按钮 -->
+                    <div class="slippage-setting">
+                        <button class="slippage-btn" onclick="openSlippageModal()">
+                            ⚙️ 滑点设置: <span id="currentSlippage">0.5%</span>
+                        </button>
+                    </div>
+
+                    <button class="trade-btn">买入 TOM</button>
+
+                    <!-- 持币用户列表 -->
+                    <div class="holders-section">
+                        <div class="holders-title">👥 持币用户 Top 5</div>
+                        <div class="holders-list">
+                            <div class="holder-item"><span class="holder-address">0x7a8b...3c4d</span><span class="holder-amount">12.5%</span></div>
+                            <div class="holder-item"><span class="holder-address">0x9e8f...1a2b</span><span class="holder-amount">8.3%</span></div>
+                            <div class="holder-item"><span class="holder-address">0x3d4e...5f6a</span><span class="holder-amount">5.7%</span></div>
+                            <div class="holder-item"><span class="holder-address">0x1a2b...3c4d</span><span class="holder-amount">3.2%</span></div>
+                            <div class="holder-item"><span class="holder-address">0x5e6f...7a8b</span><span class="holder-amount">2.1%</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 交易记录：K线下边只显示交易记录 -->
+        <section class="tx-section">
+            <div class="tx-container">
+                <div class="tx-title">📋 交易记录</div>
+                <div class="tx-list">
+                    <div class="tx-item">
+                        <div class="tx-icon buy">📥</div>
+                        <div class="tx-info"><div class="tx-type buy">买入</div><div class="tx-address">0x7a8b...3c4d</div></div>
+                        <div class="tx-amount"><div class="tx-value">+500,000 TOM</div><div class="tx-time">2分钟前</div></div>
+                    </div>
+                    <div class="tx-item">
+                        <div class="tx-icon sell">📤</div>
+                        <div class="tx-info"><div class="tx-type sell">卖出</div><div class="tx-address">0x9e8f...1a2b</div></div>
+                        <div class="tx-amount"><div class="tx-value">-200,000 TOM</div><div class="tx-time">5分钟前</div></div>
+                    </div>
+                    <div class="tx-item">
+                        <div class="tx-icon buy">📥</div>
+                        <div class="tx-info"><div class="tx-type buy">买入</div><div class="tx-address">0x3d4e...5f6a</div></div>
+                        <div class="tx-amount"><div class="tx-value">+850,000 TOM</div><div class="tx-time">12分钟前</div></div>
+                    </div>
+                    <div class="tx-item">
+                        <div class="tx-icon buy">📥</div>
+                        <div class="tx-info"><div class="tx-type buy">买入</div><div class="tx-address">0x1a2b...3c4d</div></div>
+                        <div class="tx-amount"><div class="tx-value">+150,000 TOM</div><div class="tx-time">25分钟前</div></div>
+                    </div>
+                    <div class="tx-item">
+                        <div class="tx-icon sell">📤</div>
+                        <div class="tx-info"><div class="tx-type sell">卖出</div><div class="tx-address">0x5e6f...7a8b</div></div>
+                        <div class="tx-amount"><div class="tx-value">-1,000,000 TOM</div><div class="tx-time">1小时前</div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>© 2025 PGA.FUN. Built on PGP Chain.</footer>
+
+    <!-- 滑点设置弹窗 -->
+    <div class="modal-overlay" id="slippageModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">⚙️ 滑点设置</div>
+                <button class="modal-close" onclick="closeSlippageModal()">✕</button>
+            </div>
+            <div class="slippage-options">
+                <button class="slippage-option" data-value="0.1">0.1%</button>
+                <button class="slippage-option" data-value="0.5">0.5%</button>
+                <button class="slippage-option active" data-value="1.0">1.0%</button>
+                <button class="slippage-option" data-value="2.0">2.0%</button>
+            </div>
+            <div class="custom-slippage">
+                <input type="number" id="customSlippageInput" placeholder="自定义" min="0.1" max="50" step="0.1">
+                <span>%</span>
+            </div>
+            <button class="save-btn" onclick="saveSlippage()">保存设置</button>
+        </div>
+    </div>
+
+    <script>
+        // 主题切换
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            const currentTheme = html.getAttribute('data-theme');
+            
+            if (currentTheme === 'light') {
+                html.removeAttribute('data-theme');
+                icon.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                html.setAttribute('data-theme', 'light');
+                icon.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // 加载保存的主题
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.textContent = '☀️';
+        }
+
+        // 手机菜单
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('show');
+        }
+
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            if (mobileMenu.classList.contains('show') && !mobileMenu.contains(event.target) && !mobileMenuBtn.contains(event.target)) {
+                mobileMenu.classList.remove('show');
+            }
+        });
+
+        document.querySelectorAll('.mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobileMenu').classList.remove('show');
+            });
+        });
+
+        // 滑点设置弹窗
+        let currentSlippage = '0.5%';
+
+        function openSlippageModal() {
+            document.getElementById('slippageModal').classList.add('show');
+        }
+
+        function closeSlippageModal() {
+            document.getElementById('slippageModal').classList.remove('show');
+        }
+
+        function saveSlippage() {
+            const customInput = document.getElementById('customSlippageInput');
+            const activeOption = document.querySelector('.slippage-option.active');
+            
+            if (customInput.value) {
+                currentSlippage = customInput.value + '%';
+            } else if (activeOption) {
+                currentSlippage = activeOption.textContent;
+            }
+            
+            document.getElementById('currentSlippage').textContent = currentSlippage;
+            closeSlippageModal();
+        }
+
+        // 滑点选项点击
+        document.querySelectorAll('.slippage-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.slippage-option').forEach(o => o.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('customSlippageInput').value = '';
+            });
+        });
+
+        // 点击遮罩关闭弹窗
+        document.getElementById('slippageModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSlippageModal();
+            }
+        });
+    </script>
+</body>
+</html>

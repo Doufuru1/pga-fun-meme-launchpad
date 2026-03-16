@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创建代币 - PGA.FUN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff5722;
+            --primary-light: #ff8a65;
+            --bg-dark: #000000;
+            --bg-card: #0a0a0a;
+            --bg-hover: #141414;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --border: rgba(255, 87, 34, 0.2);
+            --gradient-1: linear-gradient(135deg, #ff5722, #ff8a65);
+            --success: #22c55e;
+        }
+
+        [data-theme="light"] {
+            --bg-dark: #f5f5f5;
+            --bg-card: #ffffff;
+            --bg-hover: #f0f0f0;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border: rgba(255, 87, 34, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-dark); color: var(--text-primary); min-height: 100vh; transition: background 0.3s, color 0.3s; }
+
+        .bg-grid {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(circle at 1px 1px, rgba(255, 87, 34, 0.06) 1px, transparent 0);
+            background-size: 40px 40px; pointer-events: none; z-index: 0;
+        }
+        [data-theme="light"] .bg-grid {
+            background-image: radial-gradient(circle at 1px 1px, rgba(255, 87, 34, 0.1) 1px, transparent 0);
+        }
+
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            padding: 0 32px; background: var(--bg-card);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        [data-theme="light"] nav { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+
+        .nav-container {
+            max-width: 1400px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center; height: 64px;
+        }
+
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .logo-icon {
+            width: 36px; height: 36px; border-radius: 8px; overflow: hidden;
+        }
+        .logo-icon img { width: 100%; height: 100%; object-fit: cover; }
+        
+        /* Dark mode - gold logo background */
+        html:not([data-theme="light"]) .logo-icon,
+        html:not([data-theme="light"]) .logo-icon img {
+            background: linear-gradient(135deg, #FFD700, #FFA500) !important;
+        }
+        .logo-text { font-size: 20px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px; }
+
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a {
+            color: var(--text-secondary); text-decoration: none; font-size: 14px;
+            font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--text-primary); background: rgba(255, 87, 34, 0.1); }
+
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+
+        .theme-toggle {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--bg-hover); border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary); font-size: 18px;
+            cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center;
+        }
+        .theme-toggle:hover { border-color: var(--primary); }
+        [data-theme="light"] .theme-toggle { border-color: rgba(0, 0, 0, 0.1); }
+
+        .wallet-btn {
+            padding: 10px 24px; background: var(--gradient-1); border: none;
+            border-radius: 24px; color: white; font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .wallet-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255, 87, 34, 0.4); }
+
+        main { position: relative; z-index: 1; padding-top: 64px; }
+
+        .page-header {
+            padding: 40px 32px 20px;
+            background: linear-gradient(180deg, rgba(255, 87, 34, 0.15), transparent);
+            text-align: center;
+        }
+
+        .page-title { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+        .page-subtitle { color: var(--text-secondary); font-size: 16px; }
+
+        .create-section { padding: 20px 32px 40px; }
+        .create-container { max-width: 600px; margin: 0 auto; }
+
+        /* Category Selector Styles */
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .category-tab {
+            padding: 10px 20px;
+            background: var(--bg-card);
+            border: 2px solid rgba(255, 87, 34, 0.2);
+            border-radius: 100px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .category-tab:hover {
+            border-color: rgba(255, 87, 34, 0.5);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+        .category-tab.active {
+            background: var(--gradient-1);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
+        }
+        
+        /* Light mode adjustments */
+        [data-theme="light"] .category-tab {
+            border-color: rgba(255, 87, 34, 0.3);
+            background: #ffffff;
+        }
+        [data-theme="light"] .category-tab:hover {
+            border-color: rgba(255, 87, 34, 0.6);
+            background: rgba(255, 87, 34, 0.05);
+        }
+
+        /* Pool Selection Styles */
+        .pool-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .pool-tab {
+            padding: 12px 24px;
+            background: var(--bg-card);
+            border: 2px solid rgba(255, 87, 34, 0.2);
+            border-radius: 100px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .pool-tab:hover {
+            border-color: rgba(255, 87, 34, 0.5);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+        .pool-tab.active {
+            background: var(--gradient-1);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
+        }
+        
+        /* Light mode adjustments */
+        [data-theme="light"] .pool-tab {
+            border-color: rgba(255, 87, 34, 0.3);
+            background: #ffffff;
+        }
+        [data-theme="light"] .pool-tab:hover {
+            border-color: rgba(255, 87, 34, 0.6);
+            background: rgba(255, 87, 34, 0.05);
+        }
+
+        .form-card { background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 28px; }
+        [data-theme="light"] .form-card { border: 1px solid rgba(0, 0, 0, 0.08); }
+        .form-section { margin-bottom: 28px; }
+        .form-section:last-child { margin-bottom: 0; }
+        .section-label { font-size: 14px; font-weight: 600; margin-bottom: 16px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 8px; }
+        .form-input, .form-textarea {
+            width: 100%; padding: 12px 14px; background: var(--bg-hover);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px;
+            color: var(--text-primary); font-size: 14px; outline: none; transition: all 0.3s;
+        }
+        [data-theme="light"] .form-input, [data-theme="light"] .form-textarea { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .form-input:focus, .form-textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255, 87, 34, 0.1); }
+        .form-textarea { min-height: 80px; resize: vertical; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        /* Avatar Upload */
+        .avatar-upload {
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+        }
+        .avatar-preview {
+            width: 100px; height: 100px; border-radius: 50%;
+            background: var(--gradient-1); display: flex; align-items: center; justify-content: center;
+            font-size: 40px; cursor: pointer; position: relative; overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.1); transition: all 0.3s;
+        }
+        .avatar-preview:hover { border-color: var(--primary); }
+        .avatar-preview input[type="file"] {
+            position: absolute; inset: 0; opacity: 0; cursor: pointer;
+        }
+        .avatar-upload-hint {
+            font-size: 12px; color: var(--text-secondary);
+        }
+
+        /* Tax Section */
+        .tax-toggle-btn {
+            width: 100%; padding: 12px 16px; background: var(--bg-hover);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px;
+            color: var(--text-primary); font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: all 0.3s; display: flex;
+            align-items: center; justify-content: space-between;
+        }
+        [data-theme="light"] .tax-toggle-btn { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .tax-toggle-btn:hover { border-color: var(--primary); }
+        .tax-toggle-btn.active { border-color: var(--primary); background: rgba(255, 87, 34, 0.1); }
+        .tax-toggle-btn .arrow { transition: transform 0.3s; }
+        .tax-toggle-btn.active .arrow { transform: rotate(180deg); }
+
+        .tax-options {
+            display: none; margin-top: 12px; padding: 16px;
+            background: var(--bg-hover); border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .tax-options.show { display: block; }
+
+        .tax-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .tax-item:last-child { border-bottom: none; }
+
+        .tax-checkbox {
+            display: flex; align-items: center; gap: 10px; cursor: pointer;
+        }
+        .tax-checkbox input[type="checkbox"] {
+            width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;
+        }
+        .tax-name { font-size: 13px; font-weight: 500; }
+        .tax-desc { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+        .tax-input-wrapper {
+            display: flex; align-items: center; gap: 6px;
+        }
+        .tax-percent-input {
+            width: 50px; padding: 6px 8px; background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px;
+            color: var(--text-primary); font-size: 13px; text-align: center;
+            outline: none;
+        }
+        [data-theme="light"] .tax-percent-input { border: 1px solid rgba(0, 0, 0, 0.1); }
+        .tax-percent-input:focus { border-color: var(--primary); }
+        .tax-percent-label { font-size: 12px; color: var(--text-secondary); }
+
+        /* Tax conditional inputs */
+        .tax-conditional-input {
+            margin-top: 10px;
+            padding: 12px;
+            background: rgba(255, 87, 34, 0.05);
+            border: 1px solid rgba(255, 87, 34, 0.2);
+            border-radius: 8px;
+            display: none;
+        }
+        .tax-conditional-input.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+        .tax-conditional-input label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .tax-conditional-input input {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+        }
+        [data-theme="light"] .tax-conditional-input input {
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        .tax-conditional-input input:focus {
+            border-color: var(--primary);
+        }
+
+        /* Launch Button */
+        .launch-btn { 
+            width: 100%; padding: 20px 24px; background: var(--gradient-1); border: none; 
+            border-radius: 12px; color: white; font-size: 20px; font-weight: 700; 
+            cursor: pointer; transition: all 0.3s; margin-top: 8px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .launch-btn:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 16px 48px rgba(255, 87, 34, 0.5); 
+        }
+
+        /* Suffix 9999 Toggle */
+        .suffix-toggle-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: var(--bg-hover);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        [data-theme="light"] .suffix-toggle-wrapper {
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        .suffix-toggle-wrapper.active {
+            border-color: var(--primary);
+            background: rgba(255, 87, 34, 0.1);
+        }
+        .suffix-toggle-label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+        }
+        .suffix-toggle-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .suffix-toggle-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--bg-card);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s;
+            border-radius: 28px;
+        }
+        [data-theme="light"] .toggle-slider {
+            border-color: rgba(0, 0, 0, 0.2);
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 2px;
+            bottom: 2px;
+            background-color: var(--text-secondary);
+            transition: all 0.3s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+            background-color: white;
+        }
+        
+        /* Suffix Feedback */
+        .suffix-feedback {
+            margin-top: 10px;
+            padding: 10px 14px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--success);
+            display: none;
+        }
+        .suffix-feedback.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer { padding: 40px 32px; border-top: 1px solid rgba(255, 255, 255, 0.05); text-align: center; color: var(--text-secondary); font-size: 13px; }
+        [data-theme="light"] footer { border-top: 1px solid rgba(0, 0, 0, 0.1); }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            width: 40px;
+            height: 40px;
+            background: var(--bg-hover);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            align-items: center;
+            justify-content: center;
+        }
+        .mobile-menu-btn:hover { border-color: var(--primary); }
+        [data-theme="light"] .mobile-menu-btn { border-color: rgba(0, 0, 0, 0.1); }
+
+        .mobile-menu {
+            display: none;
+            position: absolute;
+            top: 64px;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 999;
+            animation: slideDown 0.3s ease;
+        }
+        [data-theme="light"] .mobile-menu { border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+        .mobile-menu.show { display: flex; }
+        .mobile-menu a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            padding: 12px 16px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        .mobile-menu a:hover, .mobile-menu a.active {
+            color: var(--text-primary);
+            background: rgba(255, 87, 34, 0.1);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 1024px) { 
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: flex; }
+            .form-row { grid-template-columns: 1fr; } 
+            .tax-item { flex-direction: column; align-items: flex-start; gap: 10px; } 
+            .launch-btn { font-size: 18px; padding: 18px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <img src="logo.jpg" alt="PGA.FUN">
+                </div>
+                <span class="logo-text">PGA.FUN</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html">首页</a>
+                <a href="hot.html">热门代币</a>
+                <a href="create.html" class="active">创建代币</a>
+                <a href="profile.html">个人中心</a>
+            </div>
+            <div class="nav-right">
+                <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">
+                    <span id="themeIcon">🌙</span>
+                </button>
+                <button class="wallet-btn">连接钱包</button>
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()" title="菜单">☰</button>
+            </div>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="index.html">首页</a>
+            <a href="hot.html">热门代币</a>
+            <a href="create.html" class="active">创建代币</a>
+            <a href="profile.html">个人中心</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="page-header">
+            <h1 class="page-title">🚀 创建你的 MEME 代币</h1>
+            <p class="page-subtitle">填写以下信息，几分钟内即可完成代币创建</p>
+        </section>
+
+        <section class="create-section">
+            <div class="create-container">
+                <div class="form-card">
+                    <div class="form-section">
+                        <div class="section-label">基本信息</div>
+                        
+                        <!-- Avatar Upload -->
+                        <div class="form-group">
+                            <label class="form-label">代币头像 *</label>
+                            <div class="avatar-upload">
+                                <div class="avatar-preview">
+                                    <span id="avatarEmoji">🦎</span>
+                                    <input type="file" accept="image/*" onchange="previewAvatar(this)">
+                                </div>
+                                <span class="avatar-upload-hint">点击上传图片 或 选择下方图标</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">快速选择图标</label>
+                            <div class="icon-selector" style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;">
+                                <div class="icon-option active" onclick="selectIcon(this, '🦎')" style="aspect-ratio: 1; background: var(--bg-hover); border: 2px solid rgba(255, 255, 255, 0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; transition: all 0.3s;">🦎</div>
+                                <div class="icon-option" onclick="selectIcon(this, '🚀')" style="aspect-ratio: 1; background: var(--bg-hover); border: 2px solid rgba(255, 255, 255, 0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; transition: all 0.3s;">🚀</div>
+                                <div class="icon-option" onclick="selectIcon(this, '💎')" style="aspect-ratio: 1; background: var(--bg-hover); border: 2px solid rgba(255, 255, 255, 0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; transition: all 0.3s;">💎</div>
+                                <div class="icon-option" onclick="selectIcon(this, '🔥')" style="aspect-ratio: 1; background: var(--bg-hover); border: 2px solid rgba(255, 255, 255, 0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; transition: all 0.3s;">🔥</div>
+                                <div class="icon-option" onclick="selectIcon(this, '👑')" style="aspect-ratio: 1; background: var(--bg-hover); border: 2px solid rgba(255, 255, 255, 0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; transition: all 0.3s;">👑</div>
+                                <div class="icon-option" onclick="selectIcon(this, '🌙')" style="aspect-ratio: 1; background: var(--bg-hover); border: 2px solid rgba(255, 255, 255, 0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; transition: all 0.3s;">🌙</div>
+                                <div class="icon-option" onclick="selectIcon(this, '⚡')" style="aspect-ratio: 1; background: var(--bg-hover); border: 2px solid rgba(255, 255, 255, 0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; transition: all 0.3s;">⚡</div>
+                                <div class="icon-option" onclick="selectIcon(this, '🦄')" style="aspect-ratio: 1; background: var(--bg-hover); border: 2px solid rgba(255, 255, 255, 0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; transition: all 0.3s;">🦄</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">代币名称 *</label>
+                            <input type="text" class="form-input" placeholder="例如: Lizard Tom">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">代币符号 *</label>
+                            <input type="text" class="form-input" placeholder="例如: TOM">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-label">项目描述与媒体</div>
+                        <div class="form-group">
+                            <label class="form-label">项目简介</label>
+                            <textarea class="form-textarea" placeholder="介绍一下你的代币项目..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">官网链接 (可选)</label>
+                            <input type="url" class="form-input" placeholder="https://">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Twitter (可选)</label>
+                                <input type="url" class="form-input" placeholder="https://twitter.com/">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Discord (可选)</label>
+                                <input type="url" class="form-input" placeholder="https://discord.gg/">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-label">税务设置</div>
+                        <button type="button" class="tax-toggle-btn" onclick="toggleTaxOptions()">
+                            <span>💰 配置税后机制</span>
+                            <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+
+                        <div class="tax-options" id="taxOptions">
+                            <div class="tax-item">
+                                <div style="flex: 1;">
+                                    <label class="tax-checkbox">
+                                        <input type="checkbox" id="marketingTax" onchange="toggleTaxInput('marketingTax', 'marketingWallet')">
+                                        <div>
+                                            <div class="tax-name">营销费用</div>
+                                            <div class="tax-desc">交易手续费用于营销钱包</div>
+                                        </div>
+                                    </label>
+                                    <div class="tax-conditional-input" id="marketingWallet">
+                                        <label>营销钱包地址</label>
+                                        <input type="text" placeholder="0x...">
+                                    </div>
+                                </div>
+                                <div class="tax-input-wrapper">
+                                    <input type="number" class="tax-percent-input" value="1" min="0" max="10" step="0.5">
+                                    <span class="tax-percent-label">%</span>
+                                </div>
+                            </div>
+
+                            <div class="tax-item">
+                                <div style="flex: 1;">
+                                    <label class="tax-checkbox">
+                                        <input type="checkbox" id="lpDividend" onchange="toggleTaxInput('lpDividend', 'lpMinTokens')">
+                                        <div>
+                                            <div class="tax-name">LP 分红</div>
+                                            <div class="tax-desc">交易手续费分配给流动性提供者</div>
+                                        </div>
+                                    </label>
+                                    <div class="tax-conditional-input" id="lpMinTokens">
+                                        <label>最低分红要求 (代币数量)</label>
+                                        <input type="number" placeholder="例如: 1000000" min="0">
+                                    </div>
+                                </div>
+                                <div class="tax-input-wrapper">
+                                    <input type="number" class="tax-percent-input" value="1" min="0" max="10" step="0.5">
+                                    <span class="tax-percent-label">%</span>
+                                </div>
+                            </div>
+
+                            <div class="tax-item">
+                                <div style="flex: 1;">
+                                    <label class="tax-checkbox">
+                                        <input type="checkbox" id="holderDividend" onchange="toggleTaxInput('holderDividend', 'holderMinTokens')">
+                                        <div>
+                                            <div class="tax-name">持币分红</div>
+                                            <div class="tax-desc">交易手续费分红给持币者</div>
+                                        </div>
+                                    </label>
+                                    <div class="tax-conditional-input" id="holderMinTokens">
+                                        <label>最低分红要求 (代币数量)</label>
+                                        <input type="number" placeholder="例如: 1000000" min="0">
+                                    </div>
+                                </div>
+                                <div class="tax-input-wrapper">
+                                    <input type="number" class="tax-percent-input" value="1" min="0" max="10" step="0.5">
+                                    <span class="tax-percent-label">%</span>
+                                </div>
+                            </div>
+
+                            <div class="tax-item">
+                                <label class="tax-checkbox">
+                                    <input type="checkbox">
+                                    <div>
+                                        <div class="tax-name">底池回流</div>
+                                        <div class="tax-desc">交易手续费自动回流到底池</div>
+                                    </div>
+                                </label>
+                                <div class="tax-input-wrapper">
+                                    <input type="number" class="tax-percent-input" value="1" min="0" max="10" step="0.5">
+                                    <span class="tax-percent-label">%</span>
+                                </div>
+                            </div>
+
+                            <div class="tax-item">
+                                <label class="tax-checkbox">
+                                    <input type="checkbox">
+                                    <div>
+                                        <div class="tax-name">自动销毁</div>
+                                        <div class="tax-desc">交易手续费用于销毁代币</div>
+                                    </div>
+                                </label>
+                                <div class="tax-input-wrapper">
+                                    <input type="number" class="tax-percent-input" value="1" min="0" max="10" step="0.5">
+                                    <span class="tax-percent-label">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pool Selection - 选择发射底池币种 -->
+                    <div class="form-section">
+                        <div class="section-label">选择发射底池币种</div>
+                        <div class="pool-tabs">
+                            <button class="pool-tab active" data-pool="PGA" onclick="selectPool(this)">
+                                <span>🔸</span> PGA
+                            </button>
+                            <button class="pool-tab" data-pool="FIST" onclick="selectPool(this)">
+                                <span>🔹</span> FIST
+                            </button>
+                            <button class="pool-tab" data-pool="BTCD" onclick="selectPool(this)">
+                                <span>🔶</span> BTCD
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- First Purchase Amount - 首次购买金额 -->
+                    <div class="form-section">
+                        <div class="section-label">首次购买金额</div>
+                        <div class="form-group">
+                            <input type="number" class="form-input" id="firstPurchaseAmount" placeholder="请输入首次购买金额" min="0" step="0.01">
+                            <span class="avatar-upload-hint" style="margin-top: 8px; display: block;">代币创建时自动购买的金额</span>
+                        </div>
+                    </div>
+
+                    <!-- Category Selector -->
+                    <div class="form-section">
+                        <div class="section-label">选择代币类别</div>
+                        <div class="category-tabs">
+                            <button class="category-tab active" data-category="MEME" onclick="selectCategory(this)">MEME</button>
+                            <button class="category-tab" data-category="AI" onclick="selectCategory(this)">AI</button>
+                            <button class="category-tab" data-category="CLAW" onclick="selectCategory(this)">CLAW</button>
+                            <button class="category-tab" data-category="RWA" onclick="selectCategory(this)">RWA</button>
+                            <button class="category-tab" data-category="DEFI" onclick="selectCategory(this)">DEFI</button>
+                            <button class="category-tab" data-category="GEMFI" onclick="selectCategory(this)">GEMFI</button>
+                        </div>
+                    </div>
+
+                    <!-- 尾号9999生成开关 - Moved here above launch button -->
+                    <div class="form-section">
+                        <div class="suffix-toggle-wrapper">
+                            <label class="suffix-toggle-label">
+                                <span class="suffix-toggle-text">尾号9999生成</span>
+                                <span class="suffix-toggle-desc">合约地址将以 9999 结尾</span>
+                            </label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="suffix9999Toggle" onchange="toggleSuffix9999()">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div id="suffix9999Feedback" class="suffix-feedback"></div>
+                    </div>
+
+                    <button class="launch-btn">
+                        <span>🚀</span>
+                        <span>创建代币</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        © 2025 PGA.FUN. Built on PGP Chain.
+    </footer>
+
+    <script>
+        function toggleTaxOptions() {
+            const btn = document.querySelector('.tax-toggle-btn');
+            const options = document.getElementById('taxOptions');
+            btn.classList.toggle('active');
+            options.classList.toggle('show');
+        }
+
+        function updateTaxPreview() {
+            const checkboxes = document.querySelectorAll('.tax-item input[type="checkbox"]');
+            const inputs = document.querySelectorAll('.tax-item input[type="number"]');
+            const taxNames = ['LP 分红', '底池回流', '自动销毁', '持币分红', '营销费用'];
+
+            checkboxes.forEach((checkbox, index) => {
+                if (checkbox.checked) {
+                    const percent = inputs[index].value;
+                }
+            });
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            const currentTheme = html.getAttribute('data-theme');
+            
+            if (currentTheme === 'light') {
+                html.removeAttribute('data-theme');
+                icon.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                html.setAttribute('data-theme', 'light');
+                icon.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.getElementById('themeIcon').textContent = '☀️';
+        }
+
+        function selectIcon(el, emoji) {
+            document.querySelectorAll('.icon-option').forEach(opt => {
+                opt.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                opt.style.background = 'var(--bg-hover)';
+            });
+            el.style.borderColor = 'var(--primary)';
+            el.style.background = 'rgba(255, 87, 34, 0.1)';
+            document.getElementById('avatarEmoji').textContent = emoji;
+        }
+
+        function previewAvatar(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const emojiSpan = document.getElementById('avatarEmoji');
+                    emojiSpan.innerHTML = `<img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover;">`;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function toggleSuffix9999() {
+            const toggle = document.getElementById('suffix9999Toggle');
+            const wrapper = document.querySelector('.suffix-toggle-wrapper');
+            const feedback = document.getElementById('suffix9999Feedback');
+            
+            if (toggle.checked) {
+                wrapper.classList.add('active');
+                feedback.textContent = '✅ 已启用: 合约地址将以 9999 结尾生成';
+                feedback.classList.add('show');
+            } else {
+                wrapper.classList.remove('active');
+                feedback.classList.remove('show');
+            }
+        }
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('show');
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            if (mobileMenu.classList.contains('show') && 
+                !mobileMenu.contains(event.target) && 
+                !mobileMenuBtn.contains(event.target)) {
+                mobileMenu.classList.remove('show');
+            }
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobileMenu').classList.remove('show');
+            });
+        });
+
+        // Category selection function
+        let selectedCategory = 'MEME';
+
+        function selectCategory(btn) {
+            // Remove active class from all tabs
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            // Add active class to clicked tab
+            btn.classList.add('active');
+            // Update selected category
+            selectedCategory = btn.dataset.category;
+            console.log('Selected category:', selectedCategory);
+        }
+
+        // Get selected category (can be used when submitting the form)
+        function getSelectedCategory() {
+            return selectedCategory;
+        }
+
+        // Pool selection function
+        let selectedPool = 'PGA';
+
+        function selectPool(btn) {
+            // Remove active class from all pool tabs
+            document.querySelectorAll('.pool-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            // Add active class to clicked tab
+            btn.classList.add('active');
+            // Update selected pool
+            selectedPool = btn.dataset.pool;
+            console.log('Selected pool:', selectedPool);
+        }
+
+        // Get selected pool (can be used when submitting the form)
+        function getSelectedPool() {
+            return selectedPool;
+        }
+
+        // Toggle tax conditional input fields
+        function toggleTaxInput(checkboxId, inputId) {
+            const checkbox = document.getElementById(checkboxId);
+            const inputDiv = document.getElementById(inputId);
+            
+            if (checkbox.checked) {
+                inputDiv.classList.add('show');
+            } else {
+                inputDiv.classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>
